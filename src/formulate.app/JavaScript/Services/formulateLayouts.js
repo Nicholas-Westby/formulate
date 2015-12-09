@@ -5,7 +5,7 @@ var app = angular.module("umbraco");
 app.factory("formulateLayouts", function ($http, $q) {
     return {
 
-        // This gets the paths to the layouts with the specified IDs.
+        // This gets the path to the layout with the specified ID.
         getPath: function (id) {
 
             // Variables.
