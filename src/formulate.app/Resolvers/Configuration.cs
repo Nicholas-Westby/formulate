@@ -9,8 +9,8 @@
     /// <summary>
     /// The resolver for the configuration manager.
     /// </summary>
-    public class Configuration :
-        SingleObjectResolverBase<Configuration, IConfigurationManager>
+    public class Configuration
+        : SingleObjectResolverBase<Configuration, IConfigurationManager>
     {
 
         #region Properties
