@@ -16,5 +16,12 @@
                 return "Text";
             }
         }
+        public string Icon
+        {
+            get
+            {
+                return "icon-document-dashed-line";
+            }
+        }
     }
 }
