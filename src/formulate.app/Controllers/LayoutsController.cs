@@ -17,7 +17,7 @@
     using Umbraco.Web.Mvc;
     using Umbraco.Web.WebApi.Filters;
     using CoreConstants = Umbraco.Core.Constants;
-    using LayoutsConstants = formulate.app.Constants.Trees.Layouts;
+    using LayoutConstants = formulate.app.Constants.Trees.Layouts;
 
 
     /// <summary>
@@ -90,7 +90,7 @@
             // Variables.
             var result = default(object);
             var rootId = CoreConstants.System.Root.ToInvariantString();
-            var layoutsRootId = GuidHelper.GetGuid(LayoutsConstants.Id);
+            var layoutsRootId = GuidHelper.GetGuid(LayoutConstants.Id);
             var parentId = GuidHelper.GetGuid(request.ParentId);
             var kindId = GuidHelper.GetGuid(request.KindId);
 

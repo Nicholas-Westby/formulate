@@ -60,10 +60,10 @@ function getDeleteLayout(services) {
         // Variables.
         var node = services.$scope.currentNode;
         var layoutId = services.$scope.layoutId;
-        var layotPromise = services.formulateLayouts.getLayoutInfo(layoutId);
+        var layoutPromise = services.formulateLayouts.getLayoutInfo(layoutId);
 
         // Once we have the layout information...
-        layotPromise.then(function (layout) {
+        layoutPromise.then(function (layout) {
 
             // Variables.
             var path = layout.path;

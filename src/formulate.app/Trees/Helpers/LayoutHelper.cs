@@ -12,7 +12,7 @@
     using System.Net.Http.Formatting;
     using Umbraco.Web.Models.Trees;
     using Umbraco.Web.Trees;
-    using LayoutsConstants = formulate.app.Constants.Trees.Layouts;
+    using LayoutConstants = formulate.app.Constants.Trees.Layouts;
 
 
     /// <summary>
@@ -82,7 +82,7 @@
                 {
                     var folder = entity as Folder;
                     Helper.AddFolderToTree(nodes, queryStrings, folder,
-                        LayoutsConstants.GroupIcon);
+                        LayoutConstants.GroupIcon);
                 }
                 else if (entity is Layout)
                 {
@@ -113,7 +113,7 @@
             var strParentId = GuidHelper.GetString(parentId);
             var layoutNode = Tree.CreateTreeNode(layoutId,
                 strParentId, queryStrings, layoutName,
-                LayoutsConstants.ItemIcon, false, layoutRoute);
+                LayoutConstants.ItemIcon, false, layoutRoute);
             nodes.Add(layoutNode);
         }
 
