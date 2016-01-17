@@ -10,7 +10,6 @@ function directive(formulateDirectives) {
     return {
         restrict: "E",
         controller: "formulate.validationPickerDialog",
-        controllerAs: "ctrl",
         template: formulateDirectives.get(
             "dialogs/validationPicker/validationPicker.html"),
         scope: {
