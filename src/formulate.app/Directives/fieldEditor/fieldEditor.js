@@ -11,7 +11,7 @@ function directive(formulateDirectives, $compile) {
         template: formulateDirectives.get("fieldEditor/fieldEditor.html"),
         replace: true,
         scope: {
-            directive: "=directive",
+            directive: "=",
             configuration: "="
         },
         link: function (scope, element) {
