@@ -22,7 +22,6 @@
         {
             get
             {
-                //TODO: ...
                 return GuidHelper.GetGuid(Constants.Id);
             }
         }
