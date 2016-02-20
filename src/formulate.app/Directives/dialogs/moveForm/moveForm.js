@@ -11,7 +11,7 @@ function directive(formulateDirectives) {
         restrict: "E",
         controller: "formulate.moveFormDialog",
         template: formulateDirectives.get(
-            "dialogs/moveForm/moveForm.html")
+            "dialogs/moveEntity/moveEntity.html")
     };
 }
 
