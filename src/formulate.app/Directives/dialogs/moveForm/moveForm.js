@@ -76,7 +76,7 @@ function getMove(services) {
                 services.navigationService.syncTree(options);
 
                 // Send notification that form was moved.
-                services.$rootScope.$broadcast("formulateFormMoved", {
+                services.$rootScope.$broadcast("formulateEntityMoved", {
                     id: data.id,
                     path: data.path
                 });
