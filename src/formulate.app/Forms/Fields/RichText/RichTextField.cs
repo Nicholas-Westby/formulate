@@ -22,6 +22,7 @@
         public string Icon => "icon-formulate-rich-text";
         public Guid TypeId => new Guid("6FCDFDC9293F4913B762F4BA502216EB");
         public bool IsTransitory => true;
+        public bool IsServerSideOnly => false;
 
         #endregion
 

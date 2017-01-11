@@ -1,0 +1,94 @@
+﻿namespace formulate.app.Forms.Fields.TextConstant
+{
+
+    // Namespaces.
+    using Helpers;
+    using Newtonsoft.Json.Linq;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+
+
+    /// <summary>
+    /// A field that can be used to store a text constant.
+    /// </summary>
+    /// <remarks>
+    /// A text constant field is useful, for example, when you need to store a bit of text
+    /// in a field so that it can be sent as a parameter to a web API, but you otherwise
+    /// don't need the field to be output to the page when the form is rendered.
+    /// </remarks>
+    public class TextConstantField : IFormFieldType, IFormFieldTypeExtended
+    {
+
+        #region Properties
+
+        public string Directive => "formulate-text-constant-field";
+        public string TypeLabel => "Text Constant";
+        public string Icon => "icon-formulate-text-constant";
+        public Guid TypeId => new Guid("D9B1A60A11864440887B93195C760B5E");
+        public bool IsTransitory => true;
+        public bool IsServerSideOnly => true;
+
+        #endregion
+
+
+        #region Methods
+
+        /// <summary>
+        /// Deserializes the configuration for the text constant field.
+        /// </summary>
+        /// <param name="configuration">
+        /// The serialized configuration.
+        /// </param>
+        /// <returns>
+        /// The deserialized configuration.
+        /// </returns>
+        public object DeserializeConfiguration(string configuration)
+        {
+
+            // Variables.
+            var config = new TextConstantConfiguration()
+            {
+                Text = null
+            };
+            var configData = JsonHelper.Deserialize<JObject>(configuration);
+            var dynamicConfig = configData as dynamic;
+            var properties = configData.Properties().Select(x => x.Name);
+            var propertySet = new HashSet<string>(properties);
+
+
+            // Text value exists?
+            if (propertySet.Contains("text"))
+            {
+                config.Text = dynamicConfig.text.Value as string;
+            }
+
+
+            // Return the configuration.
+            return config;
+
+        }
+
+
+        /// <summary>
+        /// Formats a value in the specified field presentation format.
+        /// </summary>
+        /// <param name="values">
+        /// The values to format.
+        /// </param>
+        /// <param name="format">
+        /// The format to present the value in.
+        /// </param>
+        /// <returns>
+        /// The formatted value.
+        /// </returns>
+        public string FormatValue(IEnumerable<string> values, FieldPresentationFormats format)
+        {
+            return null;
+        }
+
+        #endregion
+
+    }
+
+}

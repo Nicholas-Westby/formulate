@@ -9,6 +9,9 @@ function directive(formulateDirectives) {
     return {
         restrict: "E",
         replace: true,
-        template: formulateDirectives.get("fields/headerField/headerField.html")
+        template: formulateDirectives.get("fields/headerField/headerField.html"),
+        scope: {
+            configuration: "="
+        }
     };
 }
