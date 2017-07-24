@@ -29,7 +29,6 @@
         #region Constants
 
         private const string UnhandledError = @"An unhandled error occurred. Refer to the error log.";
-        private const string GetChildrenError = @"An error occurred while attempting to get the children for a Formulate entity.";
         private const string GetEntityError = @"An error occurred while attempting to get the information for a Formulate entity.";
 
         #endregion
@@ -67,72 +66,6 @@
 
 
         #region Web Methods
-
-        /// <summary>
-        /// Returns the children of the specified entity.
-        /// </summary>
-        /// <param name="request">
-        /// The request to get the children.
-        /// </param>
-        /// <returns>
-        /// An object indicating success or failure, along with some
-        /// accompanying data.
-        /// </returns>
-        [HttpGet]
-        public object GetEntityChildren(
-            [FromUri] GetEntityChildrenRequest request)
-        {
-
-            // Variables.
-            var result = default(object);
-            var rootId = CoreConstants.System.Root.ToInvariantString();
-
-
-            // Catch all errors.
-            try
-            {
-
-                // Variables.
-                var id = GuidHelper.GetGuid(request.EntityId);
-                var children = Entities.RetrieveChildren(id);
-
-
-                // Set result.
-                result = new
-                {
-                    Success = true,
-                    Children = children
-                        .OrderBy(x => x.Name)
-                        .Select(x => new
-                        {
-                            Id = GuidHelper.GetString(x.Id),
-                            x.Name,
-                            Icon = x.Icon,
-                            Kind = EntityHelper.GetString(x.Kind),
-                            HasChildren = Entities.RetrieveChildren(x.Id).Any()
-                        }).ToArray()
-                };
-
-            }
-            catch (Exception ex)
-            {
-
-                // Error.
-                LogHelper.Error<EntitiesController>(GetChildrenError, ex);
-                result = new
-                {
-                    Success = false,
-                    Reason = UnhandledError
-                };
-
-            }
-
-
-            // Return result.
-            return result;
-
-        }
-
 
         /// <summary>
         /// Returns the form info for the specified entity.
