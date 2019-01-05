@@ -8,8 +8,8 @@
       <url><%= url %></url>
       <requirements>
         <major>7</major>
-        <minor>3</minor>
-        <patch>3</patch>
+        <minor>4</minor>
+        <patch>1</patch>
       </requirements>
     </package>
     <author>
