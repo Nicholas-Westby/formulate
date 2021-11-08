@@ -2,7 +2,7 @@
     var controller = function () {
         var vm = this;
 
-        vm.treeType = "DataValues";
+        vm.treeType = "datavalues";
     };
 
     angular.module("umbraco").controller("FormulateBackOffice.DataValues.DeleteController", controller);
