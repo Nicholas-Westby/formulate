@@ -25,7 +25,7 @@
                     scope.saveButtonState = "busy";
 
                     if (typeof (scope.deserializedConfiguration) !== "undefined") {
-                        scope.entity.configuration = JSON.stringify(scope.deserializedConfig);
+                        scope.entity.configuration = JSON.stringify(scope.deserializedConfiguration);
                     }
 
                     var payload = {
