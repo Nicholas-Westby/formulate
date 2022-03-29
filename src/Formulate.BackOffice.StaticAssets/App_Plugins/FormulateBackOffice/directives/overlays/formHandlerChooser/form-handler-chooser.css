@@ -7,7 +7,6 @@
 .formulate-handler-chooser__item-list {
     list-style-type: none;
     display: grid;
-    /*grid-auto-flow: column;*/
     grid-template-columns: 1fr 1fr 1fr;
     gap: 10px;
     margin: 0;

@@ -5,16 +5,15 @@
     // Variables.
     const app = angular.module("umbraco");
 
-    // Associate directive/controller.
+    // Associate directive.
     app.directive("formulateHandlerChooser", directive);
-    app.controller("formulate.handlerChooser", controller);
 
     // Directive.
     function directive() {
         return {
             restrict: "E",
             templateUrl: "/app_plugins/formulatebackoffice/directives/overlays/formhandlerchooser/form-handler-chooser.html",
-            controller: "formulate.handlerChooser",
+            controller: controller,
             scope: {
                 model: "=",
             }
