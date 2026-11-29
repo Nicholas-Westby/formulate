@@ -72,7 +72,11 @@
           Inputs="$(FormulateClientDirectory)/package-lock.json"
           Outputs="$(FormulateClientDirectory)/node_modules/.package-lock.json">
     <Message Importance="high" Text="Installing the client packages in $(FormulateClientDirectory) (npm ci)." />
-    <Exec Command="npm ci" WorkingDirectory="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/$(FormulateClientDirectory)'))" />
+    <!--
+      npm writes its output in UTF-8, which MSBuild on Windows would otherwise read in the console's old code page,
+      showing the build's ✓ and │ as Γ£ô and Γöé. The npm build's Exec below reads it the same way.
+    -->
+    <Exec Command="npm ci" WorkingDirectory="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/$(FormulateClientDirectory)'))" StdOutEncoding="utf-8" StdErrEncoding="utf-8" />
   </Target>
 
   <!--
@@ -96,7 +100,7 @@
       <_FormulateClientEnvironment Condition="'$(_FormulateClientVersionStamp)' != ''">FORMULATE_VERSION=$(PackageVersion)</_FormulateClientEnvironment>
     </PropertyGroup>
     <Message Importance="high" Text="Building the client code in $(FormulateClientDirectory) (npm run build)." />
-    <Exec Command="npm run build" WorkingDirectory="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/$(FormulateClientDirectory)'))" EnvironmentVariables="$(_FormulateClientEnvironment)" />
+    <Exec Command="npm run build" WorkingDirectory="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/$(FormulateClientDirectory)'))" EnvironmentVariables="$(_FormulateClientEnvironment)" StdOutEncoding="utf-8" StdErrEncoding="utf-8" />
   </Target>
 
   <!--
