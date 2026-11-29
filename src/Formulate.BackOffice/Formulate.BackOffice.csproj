@@ -47,6 +47,8 @@
       <_FormulatePackedManifest>$(_FormulatePackedCheckFolder)staticwebassets/App_Plugins/Formulate/umbraco-package.json</_FormulatePackedManifest>
       <_FormulatePackedNuspec>$(_FormulatePackedCheckFolder)$(PackageId).nuspec</_FormulatePackedNuspec>
     </PropertyGroup>
+    <!-- Emptied first: a file left by an earlier pack of the same version would stand in for one this package lacks. -->
+    <RemoveDir Directories="$(_FormulatePackedCheckFolder)" />
     <Unzip SourceFiles="@(_FormulatePackedPackage)" DestinationFolder="$(_FormulatePackedCheckFolder)" Include="$(PackageId).nuspec;staticwebassets/App_Plugins/Formulate/umbraco-package.json" SkipUnchangedFiles="false" OverwriteReadOnlyFiles="true" />
     <Error Condition="!Exists('$(_FormulatePackedManifest)') or !Exists('$(_FormulatePackedNuspec)')" Text="@(_FormulatePackedPackage) has no umbraco-package.json or no nuspec." />
     <PropertyGroup>
@@ -55,6 +57,7 @@
     </PropertyGroup>
     <Error Condition="'$(_FormulateManifestVersion)' != '$(_FormulateNuspecVersion)'" Text="The packed umbraco-package.json gives version '$(_FormulateManifestVersion)', but the package is $(_FormulateNuspecVersion). Build the back office client for this version (without -p:SkipClientBuild=true) before packing." />
     <Message Importance="high" Text="The packed umbraco-package.json gives $(_FormulateManifestVersion), the package's version." />
+    <RemoveDir Directories="$(_FormulatePackedCheckFolder)" />
   </Target>
 
 </Project>
