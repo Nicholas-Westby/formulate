@@ -3,7 +3,10 @@ $formulate-font-weight--field-caption: bold !default;
 $formulate-font-weight--button: $formulate-font-weight--field-caption !default;
 $formulate-font-weight--field-secondary-caption: normal !default;
 
-// Font families.
+// Font families. Every input, text area and drop down in a field uses the page's font by default (inherit), not the
+// browser's.
+// Set $formulate-font-family--field to false to leave their fonts to the browser and the site's own styles.
+$formulate-font-family--field: inherit !default;
 $formulate-font-family--button: Arial, sans-serif !default;
 
 // Font sizes.

@@ -138,6 +138,47 @@ describe("the Basic theme", () => {
     expect(none.css).toContain(".formulate__field--text input[type=text] + label");
   });
 
+  it("gives text boxes, text areas and drop downs the page's font, and leaves buttons their own", () => {
+    // A browser's own font for a text area is monospace.
+    // The rules that give a font to something in a field (".formulate__field input", or ":where(.formulate__field) ...").
+    const fieldFonts = (output: string) =>
+      rulesOf(output)
+        .filter((x) => /font-family:/.test(x.declarations))
+        .filter((x) => x.selectors.some((selector) => /\.formulate__field[ )]/.test(selector)));
+    expect(fieldFonts(css)).toEqual([
+      {
+        selectors: [":where(.formulate__field) :where(input, textarea, select)"],
+        declarations: "font-family: inherit;",
+      },
+    ]);
+    expect(rulesOf(css).find((x) => x.selectors.includes(".formulate__field--button button"))?.declarations).toContain(
+      "font-family: Arial, sans-serif;",
+    );
+
+    const custom = compile(" with ($formulate-font-family--field: (Georgia, serif))");
+    expect(custom.warnings).toEqual([]);
+    expect(fieldFonts(custom.css)[0]?.declarations).toBe("font-family: Georgia, serif;");
+  });
+
+  it("gives the field font rule no specificity, so any font rule of the site's own wins over it", () => {
+    // Every part of the selector is in :where(), which counts for nothing. The rule still beats the browser's own
+    // styles, which come before every site's (and theme's) styles whatever their specificity.
+    const rule = rulesOf(css).find((x) => x.declarations === "font-family: inherit;");
+    expect(rule?.selectors).toHaveLength(1);
+    expect(rule?.selectors[0]).toMatch(/^(:where\([^()]*\)\s*)+$/);
+  });
+
+  it("leaves the fields' fonts to the browser and the site when the field font is false", () => {
+    const off = compile(" with ($formulate-font-family--field: false)");
+    expect(off.warnings).toEqual([]);
+    expect(off.css).not.toMatch(/font-family: (inherit|false)/);
+    expect(off.css).not.toContain(":where(.formulate__field)");
+    // The buttons keep their font.
+    expect(rulesOf(off.css).find((x) => x.selectors.includes(".formulate__field--button button"))?.declarations).toContain(
+      "font-family: Arial, sans-serif;",
+    );
+  });
+
   it("lays the items of a horizontal radio button list out in a row that wraps, and a vertical list's one to a line", () => {
     for (const field of ["radio-list", "extended-radio-list"]) {
       expect(css).toMatch(

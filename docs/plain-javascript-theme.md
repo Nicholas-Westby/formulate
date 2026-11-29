@@ -57,6 +57,8 @@ Link the compiled file from your layout and leave `Theme` as `"none"`, so the de
 
 For example, `$formulate-color--border` sets the color of every border on the form. Changing it to `#48a` gives blue borders on the fields, checkboxes, radio buttons and buttons.
 
+Every input, text area and drop down in a field uses the page's font, as `$formulate-font-family--field` is `inherit`. That includes date fields and file pickers. The rule has no specificity, so your own font rules for these fields win over it, even when they come before the theme on the page. Buttons have a font of their own, `$formulate-font-family--button`. To leave the fields' fonts to the browser and to your own styles, as Formulate 5.0.0 did, set `$formulate-font-family--field` to `false`. The theme then has no font rule for them.
+
 The Basic theme needs dart-sass 1.33 or later, because it uses the `@use` and `@forward` rules and `math.div`.
 
 ## Custom fields
