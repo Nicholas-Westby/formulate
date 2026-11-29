@@ -15,7 +15,7 @@ Then run your website. Formulate adds a "Formulate" section to the back office. 
 
 Formulate 5 needs Umbraco 17.8.2 or later. See [Requirements](/requirements). The packages the main package brings in are listed in the [README on GitHub](https://github.com/Nicholas-Westby/formulate/blob/v5/main/README.md#install), and the settings you can change are in its [settings table](https://github.com/Nicholas-Westby/formulate/blob/v5/main/README.md#settings).
 
-The package ID is `Umbraco.Community.Formulate`. The old `Formulate` package on NuGet is Formulate 3 for Umbraco 8. It was published from Rhythm Agency's NuGet account and won't get any more updates.
+The package ID is `Umbraco.Community.Formulate`. The old `Formulate` package on NuGet is Formulate 3 for Umbraco 8. It won't get any more updates.
 
 # Where Formulate Stores Data
 
