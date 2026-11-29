@@ -195,6 +195,8 @@ Values posted for display-only fields (Header, Rich Text, Text Constant and Butt
 
 The message of a Mandatory or Regular Expression validation can hold placeholders. Formulate replaces them with the field's own values, in the browser and in the errors the server returns, and the match ignores letter case: `{name}` is the field's name, `{alias}` its alias and `{label}` its label (its name when it has no label). `{{}` gives a literal `{`. Anything else in braces stays as it is. "This field, {name}, is mandatory" on a field named "First Name" shows "This field, First Name, is mandatory".
 
+A Regular Expression validation tests an empty field too, so a pattern for an optional field must also match an empty value. `^\d{5}$` refuses an empty field, while `^$|^\d{5}$` takes an empty field or a five digit zip code. With a pattern like that, a required field left empty shows only the Mandatory validation's message, not the pattern's as well.
+
 ### Email
 
 The Send Email and Designed Email handlers send through Umbraco's email sender, so set up SMTP in `Umbraco:CMS:Global:Smtp`.
