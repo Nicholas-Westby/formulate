@@ -13,6 +13,8 @@ export class RenderButton extends FieldRendererBase<HTMLButtonElement> {
   private readonly formElement: HTMLFormElement;
   /** False for a submit button outside the active step. */
   private enabledInStep = true;
+  /** Whether the button had focus when a submission disabled it. */
+  private hadFocusWhenDisabled = false;
 
   constructor(
     fieldData: FormulateField,
@@ -70,10 +72,24 @@ export class RenderButton extends FieldRendererBase<HTMLButtonElement> {
     this.formElement.addEventListener(
       FormulateEvents.submitStarted,
       () => {
+        // Disabling the button moves focus to the page, so note whether it had focus, to give it back if this fails.
+        this.hadFocusWhenDisabled = document.activeElement === this.element;
         this.element.disabled = true;
       },
       true,
     );
+  }
+
+  /**
+   * Gives focus back to the button, if disabling it took focus away and nothing has had focus since. Otherwise a
+   * keyboard or screen reader user is left at the top of the page after a failed submission.
+   */
+  private restoreFocus(): void {
+    const focusWasLost = document.activeElement === null || document.activeElement === document.body;
+    if (this.hadFocusWhenDisabled && focusWasLost && !this.element.disabled) {
+      this.element.focus();
+    }
+    this.hadFocusWhenDisabled = false;
   }
 
   /** Enables the button again when a submission stops without succeeding. */
@@ -83,6 +99,7 @@ export class RenderButton extends FieldRendererBase<HTMLButtonElement> {
       const detail = (event as CustomEvent<{ isStep?: boolean } | null>).detail;
       if (!detail?.isStep) {
         this.element.disabled = !this.enabledInStep;
+        this.restoreFocus();
       }
     };
     for (const eventName of [

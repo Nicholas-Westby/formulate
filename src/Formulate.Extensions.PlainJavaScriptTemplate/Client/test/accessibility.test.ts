@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderForm } from "../src/steps/render-forms";
 import {
   addPlaceholder,
@@ -102,6 +102,63 @@ describe("accessibility", () => {
     fillContactForm(formElement);
 
     await clickAndWaitForErrors(formElement, "Send Message");
+
+    expect(document.activeElement).toBe(controlByLabel(formElement, "Email Address"));
+  });
+
+  // A browser moves focus to the page when the focused button is disabled, as the renderer does while it sends a form.
+  // jsdom keeps focus on the button, so these tests take it away, as a browser would.
+  function sendFromButton(formElement: HTMLFormElement): HTMLButtonElement {
+    const button = buttonByText(formElement, "Send Message");
+    formElement.addEventListener("formulate: submit: started", () => button.blur());
+    button.focus();
+    button.click();
+    return button;
+  }
+
+  it("gives focus back to the submit button when the form could not be sent", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    const { formElement } = render("contact");
+    fillContactForm(formElement);
+    const failure = nextEvent(formElement, "formulate form: submit: failure");
+
+    const button = sendFromButton(formElement);
+    await failure;
+
+    expect(button.disabled).toBe(false);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("leaves focus on a control the visitor moved to while the form was being sent", async () => {
+    let answer: (response: unknown) => void = () => undefined;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => (answer = resolve))));
+    const { formElement } = render("contact");
+    fillContactForm(formElement);
+    const failure = nextEvent(formElement, "formulate form: submit: failure");
+
+    sendFromButton(formElement);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const message = controlByLabel<HTMLTextAreaElement>(formElement, "Message");
+    message.focus();
+    answer({ ok: false, status: 500, text: async () => "" });
+    await failure;
+
+    expect(document.activeElement).toBe(message);
+  });
+
+  it("moves focus to the first field the server rejected, not back to the submit button", async () => {
+    const { form, formElement } = render("contact");
+    mockFetch({
+      Success: false,
+      ValidationErrors: [
+        { FieldName: "Email Address", FieldId: fieldId(form, "email"), Messages: ["That address is blocked."] },
+      ],
+    });
+    fillContactForm(formElement);
+    const errors = nextEvent(formElement, "formulate: submit: validation errors");
+
+    sendFromButton(formElement);
+    await errors;
 
     expect(document.activeElement).toBe(controlByLabel(formElement, "Email Address"));
   });
