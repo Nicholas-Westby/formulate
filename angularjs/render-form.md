@@ -3,29 +3,21 @@ layout: page
 title: Rendering a Form in Formulate
 ---
 
-**This page applies to Formulate 3 only.**
+**This page applies to Formulate 3 only.** For Formulate 2 on Umbraco 7, see the [Umbraco 7 version of this page](https://github.com/Nicholas-Westby/formulate/blob/8be60957722c14072d6926dc21b008660ba3d824/angularjs/render-form.md).
 
 
 # Form Rendering
 
 Once you've gone through the trouble of installing Formulate, creating a form, and modifying a document type to pick a form, the final step is to render that form to HTML on your website.
 
-You can render your picked form like this (this assumes the form picker property is called "myFormPicker"):
+You can render your picked form like this (this assumes Models Builder, a document type called "Contact" and a form picker property called "My Form"):
 
 ```csharp
-@using formulate.app.Types
-@inherits Umbraco.Web.Mvc.UmbracoTemplatePage
+@inherits UmbracoViewPage<Contact>
 @{
 
     // Boilerplate.
     Layout = null;
-
-    // Get a view model for the picked form.
-    var pickedForm = Model.Content.GetPropertyValue<ConfiguredFormInfo>("myFormPicker");
-    var vm = formulate.api.Rendering.GetFormViewModel(pickedForm.FormId, pickedForm.LayoutId,
-        pickedForm.TemplateId,
-        // Include this parameter in Formulate 0.3.7 or greater.
-        Model.Content);
 
 }<!doctype html>
 
@@ -71,7 +63,7 @@ You can render your picked form like this (this assumes the form picker property
         <!-- Display the form. -->
         <div ng-if="status !== 'success'">
             <div class="container">
-                @Html.Partial("~/Views/Partials/Formulate/RenderForm.cshtml", vm)
+                @Html.Action("Render", "FormulateRendering", new { form = Model.MyForm })
             </div>
         </div>
 
