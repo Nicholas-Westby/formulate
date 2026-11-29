@@ -275,6 +275,39 @@ A message can use the field's own values. `ValidationMessage.ReplaceFieldTokens(
 
 The browser runs validations too, with a validator registered under the validation's type name (see [the browser section](#changing-how-forms-render-in-the-browser)). The server always runs them again. Regular Expression validations run on the server when `Formulate:Submissions:EnableServerSideValidation` is `true` (the default). The setting does not affect Mandatory validations. A Regular Expression validation tests an empty field too, in the browser and on the server (as Formulate 3 did), so a pattern for an optional field must also match an empty value, for example `^$|^\d{5}$`. The server and the browser can disagree on a few characters: .NET's ECMAScript `\s` is narrower than JavaScript's, and does not match no-break space or U+2028 and U+2029.
 
+A validation with no validator in the browser, such as `NoUrlsValidation` above, is checked only by the server, and the browser writes a warning to the console for each field that uses it. If only the server is meant to check it, say so with a map that returns `PlainJavaScriptValidation.ServerSideOnly`. The template then leaves the validation out of the form's data in the page, so the browser does not look for a validator, and the server still checks it when the form is submitted:
+
+```csharp
+using Formulate.Extensions.PlainJavaScriptTemplate.Core;
+using Formulate.Extensions.PlainJavaScriptTemplate.Core.Mapping.Validations;
+using Umbraco.Cms.Core.Mapping;
+
+public sealed class NoUrlsValidationMapDefinition : ValidationMapDefinition<NoUrlsValidation>
+{
+    protected override PlainJavaScriptValidation Map(NoUrlsValidation validation, MapperContext context)
+    {
+        return PlainJavaScriptValidation.ServerSideOnly;
+    }
+}
+```
+
+Add the map in a composer, as for [a custom field's map](#the-server-side-of-a-custom-field):
+
+```csharp
+using Umbraco.Cms.Core.Composing;
+using Umbraco.Cms.Core.DependencyInjection;
+
+public sealed class NoUrlsValidationComposer : IComposer
+{
+    public void Compose(IUmbracoBuilder builder)
+    {
+        builder.MapDefinitions().Add<NoUrlsValidationMapDefinition>();
+    }
+}
+```
+
+Do not make Regular Expression validations server-side only while `Formulate:Submissions:EnableServerSideValidation` is `false`: the server skips them then, so nothing checks their patterns.
+
 A validation of a kind that is not installed is skipped, with a warning that names the field and the validation.
 
 ## Data values
@@ -622,7 +655,7 @@ class NoPizzaValidator {
 registerValidator("no-pizza", NoPizzaValidator);
 ```
 
-A validation type with no validator is checked only by the server, and a warning is written to the console. See [Validations](#validations) for the server side. A validation's type name and configuration come from a map, as for fields: `ValidationMapDefinition<T>` and `PlainJavaScriptValidation`.
+A validation type with no validator is checked only by the server, and a warning is written to the console for each field that uses it. A validation that only the server is meant to check says so in its map, with `PlainJavaScriptValidation.ServerSideOnly`, and the browser then never sees it: see [Validations](#validations). A validation's type name and configuration come from a map, as for fields: `ValidationMapDefinition<T>` and `PlainJavaScriptValidation`. Without a map of its own, its type name is its class name in lower case, without "validation", so `NoUrlsValidation` is `nourls`.
 
 ### Scripts that are not modules
 

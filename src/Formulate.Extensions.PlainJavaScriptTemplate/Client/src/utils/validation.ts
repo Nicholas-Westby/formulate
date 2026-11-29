@@ -24,7 +24,9 @@ export interface FieldValidity {
 /**
  * Creates a validator for each of the field's validations. A validation type
  * without a registered validator is skipped with a warning: the server still
- * checks it.
+ * checks it. (A validation that only the server is meant to check never gets
+ * here: its map returns PlainJavaScriptValidation.ServerSideOnly, and the
+ * server leaves it out of the form's data.)
  */
 export function prepareValidators(
   validations: readonly FormulateValidation[] | null | undefined,
@@ -37,7 +39,8 @@ export function prepareValidators(
       : undefined;
     if (!Validator) {
       console.warn(
-        `Formulate: no validator is registered for the validation type "${data.validationType}", so only the server checks it.`,
+        `Formulate: no validator is registered for the validation type "${data.validationType}", so only the server checks it. ` +
+          "If only the server should check it, give the validation a map that returns PlainJavaScriptValidation.ServerSideOnly.",
       );
       continue;
     }

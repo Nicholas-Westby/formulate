@@ -77,17 +77,18 @@
                     randomId = Guid.NewGuid().ToString("N"),
                     // This field type (e.g., "text", "checkbox") can be used to figure out how to render a field.
                     fieldType = mappedField.FieldType,
-                    validations = x.Validations.Select(y =>
-                    {
-                        var mappedValidation = _umbracoMapper.Map<PlainJavaScriptValidation>(y) ?? new PlainJavaScriptValidation("unknown");
-                        return new
+                    validations = x.Validations
+                        .Select(y => (Validation: y, Mapped: _umbracoMapper.Map<PlainJavaScriptValidation>(y) ?? new PlainJavaScriptValidation("unknown")))
+                        // A validation that only the server checks is left out, so the browser does not look for
+                        // a validator for it (and warn that there is none).
+                        .Where(y => !y.Mapped.IsServerSideOnly)
+                        .Select(y => new
                         {
-                            id = y.Id.ToString("N"),
-                            alias = y.Name,
-                            validationType = mappedValidation.ValidationType,
-                            configuration = ReplaceMessageTokens(mappedValidation, x)
-                        };
-                    }).ToArray(),
+                            id = y.Validation.Id.ToString("N"),
+                            alias = y.Validation.Name,
+                            validationType = y.Mapped.ValidationType,
+                            configuration = ReplaceMessageTokens(y.Mapped, x)
+                        }).ToArray(),
                     // The field configuration stores parameters particular to a field (e.g., a list of items).
                     configuration,
                     // The initial value comes from the query string based on the field alias.
