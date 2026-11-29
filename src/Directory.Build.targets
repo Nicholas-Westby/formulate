@@ -21,8 +21,9 @@
       SkipClientBuild                 Pass -p:SkipClientBuild=true on the command line to skip the npm build.
 
     The client directory is left out of the project's default items, so package.json, node_modules and the tests never
-    reach the build output or the package. IDE design-time builds never run npm. "npm ci" runs when package-lock.json
-    is newer than node_modules/.package-lock.json (which npm writes on install) or node_modules is missing.
+    reach the build output or the package. IDE design-time builds never run npm, and neither does a pack that does not
+    build first (see _FormulateClientActive). "npm ci" runs when package-lock.json is newer than
+    node_modules/.package-lock.json (which npm writes on install) or node_modules is missing.
   -->
   <PropertyGroup Condition="'$(FormulateClientDirectory)' != ''">
     <DefaultItemExcludes>$(DefaultItemExcludes);$(FormulateClientDirectory)/**</DefaultItemExcludes>
@@ -38,8 +39,26 @@
     <FormulateClientInput Include="$(_FormulateClientInputPaths)" />
   </ItemGroup>
 
+  <!--
+    Release builds and packages leave out source maps, which only help while debugging, but the npm build still writes
+    them. The SDK's wwwroot glob would make the ones on disk content, which a pack that does not build first puts under
+    content/ and contentFiles/ (see FormulateCheckPackedClientFiles). FormulateIncludeClientOutput leaves them out of
+    the files it adds.
+  -->
+  <ItemGroup Condition="'$(FormulateClientOutputDirectory)' != '' and '$(Configuration)' == 'Release'">
+    <Content Remove="$(FormulateClientOutputDirectory)/**/*.map" />
+  </ItemGroup>
+
   <PropertyGroup>
-    <_FormulateClientActive Condition="'$(FormulateClientDirectory)' != '' and '$(FormulateClientOutput)' != '' and '$(DesignTimeBuild)' != 'true'">true</_FormulateClientActive>
+    <!--
+      The targets below run in builds only: not in IDE design-time builds, and not in a pack that does not build first
+      (NoBuild, as when the release packs what it built). Such a pack takes the client files the build left, which the
+      SDK's wwwroot glob already makes content. Adding them again there would pack each one three times: from the
+      .NET 11 SDK, the pack runs AssignTargetPaths, and so FormulateIncludeClientOutput, in the project it packs, after
+      the SDK has taken its static web assets out of the project's content. The files would then go under content/ and
+      contentFiles/ as well as staticwebassets/, as in Formulate 5.0.0.
+    -->
+    <_FormulateClientActive Condition="'$(FormulateClientDirectory)' != '' and '$(FormulateClientOutput)' != '' and '$(DesignTimeBuild)' != 'true' and '$(NoBuild)' != 'true'">true</_FormulateClientActive>
     <!--
       Holds the version the client was last built with, for FormulateClientUsesVersion. It sits in obj itself, not in a
       configuration's folder, because every configuration shares the one client output.
@@ -100,12 +119,58 @@
       <_FormulateDeletedFile Remove="@(_FormulateDeletedFile)" />
 
       <FormulateGeneratedFile Include="$(FormulateClientOutputDirectory)/**" />
-      <!-- Release builds (and so packages) leave out source maps, which only help while debugging. -->
+      <!-- Release builds (and so packages) leave out source maps, like the Content Remove above. -->
       <FormulateGeneratedFile Remove="$(FormulateClientOutputDirectory)/**/*.map" Condition="'$(Configuration)' == 'Release'" />
-      <Content Remove="$(FormulateClientOutputDirectory)/**/*.map" Condition="'$(Configuration)' == 'Release'" />
+      <!--
+        The SDK makes these static web assets and takes them out of the content again, so they are packed once, under
+        staticwebassets/. Pack="false" here would leave them out of the package altogether: NuGet leaves out every
+        packed file with the path of a content item that has it, the static web asset too.
+      -->
       <Content Include="@(FormulateGeneratedFile)" Exclude="@(Content)" />
       <FormulateGeneratedFile Remove="@(FormulateGeneratedFile)" />
     </ItemGroup>
+  </Target>
+
+  <!--
+    Checks every pack (local, CI and release) of a project with client output: the package must hold each file the
+    client build left once, as a static web asset under staticwebassets/, and nothing under content/ or contentFiles/.
+    A file missing there is missing on every site. A copy under content/ or contentFiles/ is added to a site that
+    references the package directly as the site's own content, at the static web assets' paths, and the site's build
+    fails with "Sequence contains more than one element". Release packages hold no source maps either.
+  -->
+  <Target Name="FormulateCheckPackedClientFiles"
+          AfterTargets="Pack"
+          Condition="'$(IsPackable)' == 'true' and '$(FormulateClientOutputDirectory)' != ''">
+    <Error Condition="!$(FormulateClientOutputDirectory.StartsWith('wwwroot/'))"
+           Text="FormulateClientOutputDirectory is '$(FormulateClientOutputDirectory)', but FormulateCheckPackedClientFiles expects a folder in wwwroot/, which a package holds under staticwebassets/." />
+    <ItemGroup>
+      <_FormulateClientCheckPackage Include="@(NuGetPackOutput)" Condition="'%(Extension)' == '.nupkg'" />
+      <!-- What the package should hold: every file the client build left, less the source maps in Release. -->
+      <_FormulateClientCheckExpected Include="$(FormulateClientOutputDirectory)/**" />
+      <_FormulateClientCheckExpected Remove="$(FormulateClientOutputDirectory)/**/*.map" Condition="'$(Configuration)' == 'Release'" />
+    </ItemGroup>
+    <!-- No files means the client was never built, such as by a pack of a fresh clone with SkipClientBuild, so the
+         package has no browser files at all. -->
+    <Error Condition="'@(_FormulateClientCheckExpected)' == ''"
+           Text="$(FormulateClientOutputDirectory) has no files, so @(_FormulateClientCheckPackage->'%(Filename)%(Extension)') has no browser files. Build the client first: pack without SkipClientBuild." />
+    <PropertyGroup>
+      <_FormulateClientCheckFolder>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'packed-client-check', '$(PackageVersion)'))</_FormulateClientCheckFolder>
+      <!-- wwwroot/App_Plugins/Formulate is packed as staticwebassets/App_Plugins/Formulate, for example. -->
+      <_FormulateClientCheckAssets>$([MSBuild]::NormalizeDirectory('$(_FormulateClientCheckFolder)', 'staticwebassets', '$(FormulateClientOutputDirectory.Substring(8))'))</_FormulateClientCheckAssets>
+    </PropertyGroup>
+    <RemoveDir Directories="$(_FormulateClientCheckFolder)" />
+    <Unzip SourceFiles="@(_FormulateClientCheckPackage)" DestinationFolder="$(_FormulateClientCheckFolder)" Include="content/**;contentFiles/**;staticwebassets/**" SkipUnchangedFiles="false" OverwriteReadOnlyFiles="true" />
+    <ItemGroup>
+      <_FormulateClientCheckUnwanted Include="$(_FormulateClientCheckFolder)content/**;$(_FormulateClientCheckFolder)contentFiles/**" />
+      <_FormulateClientCheckUnwanted Include="$(_FormulateClientCheckFolder)staticwebassets/**/*.map" Condition="'$(Configuration)' == 'Release'" />
+      <_FormulateClientCheckMissing Include="@(_FormulateClientCheckExpected)" Condition="!Exists('$(_FormulateClientCheckAssets)%(_FormulateClientCheckExpected.RecursiveDir)%(_FormulateClientCheckExpected.Filename)%(_FormulateClientCheckExpected.Extension)')" />
+    </ItemGroup>
+    <Error Condition="'@(_FormulateClientCheckUnwanted)' != ''"
+           Text="@(_FormulateClientCheckPackage) holds @(_FormulateClientCheckUnwanted->Count()) files it should not: browser files under content/ or contentFiles/ (they belong only under staticwebassets/), or source maps in a Release package. See $(_FormulateClientCheckFolder)." />
+    <Error Condition="'@(_FormulateClientCheckMissing)' != ''"
+           Text="@(_FormulateClientCheckPackage) is missing @(_FormulateClientCheckMissing->Count()) of the @(_FormulateClientCheckExpected->Count()) files in $(FormulateClientOutputDirectory) from staticwebassets/: @(_FormulateClientCheckMissing->'%(RecursiveDir)%(Filename)%(Extension)', ', ')." />
+    <Message Importance="high" Text="@(_FormulateClientCheckPackage->'%(Filename)%(Extension)') holds each of the @(_FormulateClientCheckExpected->Count()) files in $(FormulateClientOutputDirectory) once, under staticwebassets/." />
+    <RemoveDir Directories="$(_FormulateClientCheckFolder)" />
   </Target>
 
 </Project>
