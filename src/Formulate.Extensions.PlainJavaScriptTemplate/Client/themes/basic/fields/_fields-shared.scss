@@ -14,6 +14,16 @@ $text-inputs: ();
     $text-inputs: 'input:is(#{$text-inputs})';
 }
 
+// Use the page's font for what visitors type and choose (a browser's own font for a text area is monospace).
+// Buttons keep the font _button.scss gives them. The selector is all :where(), so the rule has no specificity: it
+// beats the browser's own styles, as every rule of a page does, but any font rule of the site's own wins over it.
+// With $formulate-font-family--field set to false, there is no rule.
+@if $formulate-font-family--field {
+    :where(.formulate__field) :where(input, textarea, select) {
+        font-family: $formulate-font-family--field;
+    }
+}
+
 .formulate__field {
 
     // Allow field elements to be positioned relative to the field container.
