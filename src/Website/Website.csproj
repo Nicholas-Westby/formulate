@@ -41,6 +41,15 @@
     <RestoreNoHttpCache>true</RestoreNoHttpCache>
     <!-- A Formulate package missing from the pack fails restore, rather than NuGet taking another version. -->
     <WarningsAsErrors>$(WarningsAsErrors);NU1603</WarningsAsErrors>
+    <!--
+      The running site compiles its models (Umbraco.Cms.DevelopmentMode.Backoffice) against the references the build
+      lists in Website.deps.json. When the shared framework replaces a package at run time, the build doesn't copy the
+      package's reference to bin, so the site looks for it in the package's folder: in NuGet's global packages folder,
+      unless Website.runtimeconfig.dev.json names other folders. This names obj/FormulatePackages there. On Umbraco
+      18.0.0, System.Security.Cryptography.Pkcs 10.0.0 is such a package. Without this, a machine whose global folder
+      lacks it, as a new CI runner's does, fails to build the models, and every page then fails with an error.
+    -->
+    <GenerateProbingPathsToRuntimeConfigDevFile>true</GenerateProbingPathsToRuntimeConfigDevFile>
   </PropertyGroup>
   <ItemGroup Condition="'$(FormulateFromPackages)' == 'true'">
     <PackageReference Include="Umbraco.Community.Formulate" VersionOverride="[$(FormulatePackageVersion)]" />
