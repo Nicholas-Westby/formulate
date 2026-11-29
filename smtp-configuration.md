@@ -1,6 +1,6 @@
 ---
 layout: page
-title: Configuration SMTP for Formulate Emails
+title: Configuring SMTP for Formulate Emails
 ---
 
 # Configuring SMTP for Emails
