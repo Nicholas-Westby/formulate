@@ -45,6 +45,13 @@ describe("the Basic theme", () => {
     expect(css).toContain("calc(50% - 10px)");
   });
 
+  it("shows the validation summary at the end of the form like the messages below each field", () => {
+    expect(css).toMatch(/\.formulate__validation-summary\s*\{[^}]*list-style: none;[^}]*padding: 0;/);
+    expect(css).toMatch(
+      /\.formulate__validation-summary__error\s*\{[^}]*color: #f00;[^}]*margin-top: 5px;[^}]*font-weight: bold;/,
+    );
+  });
+
   it("lays the items of a horizontal radio button list out in a row that wraps, and a vertical list's one to a line", () => {
     for (const field of ["radio-list", "extended-radio-list"]) {
       expect(css).toMatch(

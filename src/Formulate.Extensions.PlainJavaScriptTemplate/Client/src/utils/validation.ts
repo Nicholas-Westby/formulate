@@ -219,8 +219,9 @@ const summaryWrapperClass = "formulate__validation-summary-wrapper";
 
 /**
  * Shows the list of all validation messages at the end of the form, replacing
- * any earlier one. The list sits in a div with role="alert" (so it is announced
- * and the list keeps its list semantics).
+ * any earlier one. A message that several fields show (such as "Please fill
+ * this in.") is listed once. The list sits in a div with role="alert" (so it is
+ * announced and the list keeps its list semantics).
  */
 export function showValidationSummary(formElement: HTMLFormElement, messages: readonly string[]): void {
   removeValidationSummary(formElement);
@@ -232,7 +233,7 @@ export function showValidationSummary(formElement: HTMLFormElement, messages: re
   wrapperElement.setAttribute("role", "alert");
   const listElement = document.createElement("ul");
   listElement.classList.add(summaryClass);
-  for (const message of messages) {
+  for (const message of new Set(messages)) {
     const itemElement = document.createElement("li");
     itemElement.classList.add(`${summaryClass}__error`);
     itemElement.appendChild(document.createTextNode(message));

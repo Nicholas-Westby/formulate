@@ -133,6 +133,27 @@ describe("submitting", () => {
     expect(formElement.querySelector(".formulate__validation-summary")).toBeNull();
   });
 
+  it("lists a message the server gives several fields once in the summary, and every time in the event", async () => {
+    const { form, formElement, button } = renderContactForm();
+    const taken = "Already taken.";
+    mockFetch({
+      Success: false,
+      ValidationErrors: [
+        { FieldName: "Your Name", FieldId: fieldId(form, "name"), Messages: [taken] },
+        { FieldName: "Email Address", FieldId: fieldId(form, "email"), Messages: [taken] },
+      ],
+    });
+    fillContactForm(formElement);
+    const errors = nextEvent<{ messages: string[] }>(formElement, "formulate: submit: validation errors");
+
+    button.click();
+
+    expect((await errors).detail.messages).toEqual([taken, taken]);
+    expect(inlineMessages(fieldByLabel(formElement, "Your Name"))).toEqual([taken]);
+    expect(inlineMessages(fieldByLabel(formElement, "Email Address"))).toEqual([taken]);
+    expect(summaryMessages(formElement)).toEqual([taken]);
+  });
+
   it("shows a field-less error, such as a cancelled submission, in an alert above the submit button", async () => {
     const { formElement, button } = renderContactForm();
     mockFetch({
