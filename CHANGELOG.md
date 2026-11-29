@@ -6,6 +6,10 @@ All notable changes to Formulate are in this file. Formulate follows [semantic v
 
 Not released yet.
 
+### Added
+
+- `PlainJavaScriptValidation.ServerSideOnly`. A validation map that returns it keeps the validation out of the page, so the browser no longer warns that it has no validator. The server still checks it, though a Regular Expression validation only while `Formulate:Submissions:EnableServerSideValidation` is `true`. A validation without a map still warns, and the warning says how to mark it. See [Validations](docs/extending.md#validations).
+
 ### Changed
 
 - A release is published only when every check in CI passes on its commit, including the .NET tests on Windows, the Store Data migration on SQL Server and the browser tests on the packed packages, and it publishes the packages those browser tests ran on. Its notes on GitHub come from this file.

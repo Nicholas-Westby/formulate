@@ -184,6 +184,8 @@ describe("extension points", () => {
     await success;
 
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('"profanity"'));
+    // It says how to mark a validation that only the server should check, which the server leaves out of the page.
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("PlainJavaScriptValidation.ServerSideOnly"));
     expect(sentFormData(fetchMock).get(fieldId(form, "message"))).toBe("Hello there.");
   });
 });
