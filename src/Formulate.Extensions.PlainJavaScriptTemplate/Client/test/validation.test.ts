@@ -72,6 +72,27 @@ describe("client-side validation", () => {
     expect(buttonByText(formElement, "Send Message").disabled).toBe(false);
   });
 
+  it("lists a message once in the summary, however many fields show it, and keeps every one in the event", async () => {
+    mockFetch({ Success: true, ValidationErrors: [] });
+    // Every Mandatory validation has the same message, one that does not name its field.
+    const formElement = renderContactForm((form) => {
+      for (const validation of form.data.fields.flatMap((x) => x.validations)) {
+        if (validation.validationType === "required") {
+          validation.configuration = { message: "Please fill this in." };
+        }
+      }
+    });
+    const errors = nextEvent<ValidationErrorsDetail>(formElement, "formulate: submit: validation errors");
+
+    buttonByText(formElement, "Send Message").click();
+    const event = await errors;
+
+    const fillIn = "Please fill this in.";
+    expect(event.detail.messages).toEqual([fillIn, fillIn, "Please enter a valid email address.", fillIn, fillIn, fillIn]);
+    expect(inlineMessages(fieldByLabel(formElement, "Topic"))).toEqual([fillIn]);
+    expect(summaryMessages(formElement)).toEqual([fillIn, "Please enter a valid email address."]);
+  });
+
   it("removes the messages once the fields are valid", async () => {
     const fetchMock = mockFetch({ Success: true, ValidationErrors: [] });
     const formElement = renderContactForm();

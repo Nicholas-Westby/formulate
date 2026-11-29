@@ -20,6 +20,24 @@
     }
 
 }
+
+// The list of every field's validation messages, at the end of the form. It looks like the lists below the fields.
+.formulate__validation-summary {
+
+    // Display as rows of text rather than lists of items, below the last row of the form.
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0;
+
+    // Each error message within the list.
+    &__error {
+        color: $formulate-color--error;
+        margin-top: 5px;
+        font-weight: bold;
+    }
+
+}
+
 // The alert above the submit button for errors that belong to no field, such as a refused submission.
 .formulate__form-alert {
     margin: 20px 0 0;

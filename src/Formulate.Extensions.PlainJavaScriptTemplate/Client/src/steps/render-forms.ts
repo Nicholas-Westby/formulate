@@ -262,8 +262,8 @@ function focusFirstInvalidField(state: FormState, invalidFields: readonly Render
 /**
  * Dispatches the validation errors event and shows the validation summary, unless
  * a listener cancelled the event (to show the messages its own way). The event
- * lists every message; the summary lists summaryMessages, which leave out the
- * form-level ones that the form-level alert shows.
+ * lists every message; the summary lists summaryMessages (each once), which
+ * leave out the form-level ones that the form-level alert shows.
  */
 function handleInvalidFields(
   formElement: HTMLFormElement,

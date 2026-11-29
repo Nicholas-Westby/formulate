@@ -875,7 +875,7 @@ The renderer dispatches events on the form's `.formulate-wrapper` element. They 
 | `formulate: submit: cancelled` | A listener cancelled it. | |
 | `formulate form: submit: success` | The server accepted the submission. | `{ dataByAlias }` |
 | `formulate form: submit: failure` | The server answered with anything but success (every unsuccessful response). | |
-| `formulate: submit: validation errors` | The server (or the form) reports errors. | `{ messages, isStep }`. Call `preventDefault()` to hide the built-in summary. |
+| `formulate: submit: validation errors` | The server (or the form) reports errors. | `{ messages, isStep }`, with every message, even one that several fields show. Call `preventDefault()` to hide the built-in summary, the list at the end of the form, which shows each message once. |
 | `formulate: submit: next`, `formulate: submit: previous` | The visitor moves between steps. | |
 | `formulate: validation: next: success` | A step is valid. | `{ fields, payload }` |
 
