@@ -53,9 +53,14 @@ test('every version a local pack gets is one a run takes', () => {
 	}
 });
 
-test('refuses a release version, which an old pack with the same version could stand in for', () => {
+test('refuses a release version locally, which an old pack with the same version could stand in for', () => {
 	assert.match(packageVersionProblem('5.0.0', { ci: false }) ?? '', /no prerelease label/);
 	assert.match(packageVersionProblem('5.0.0-', { ci: false }) ?? '', /no prerelease label/);
+});
+
+test("takes a release version in CI, whose checkout has no old pack, so a release's browser tests run on its packages", () => {
+	assert.equal(packageVersionProblem('5.1.0', { ci: true }), undefined);
+	assert.match(packageVersionProblem('5.1.0-', { ci: true }) ?? '', /no prerelease label/);
 });
 
 test('refuses what is not a version, since it goes into the start command', () => {
