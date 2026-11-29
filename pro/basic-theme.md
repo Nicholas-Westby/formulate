@@ -37,4 +37,4 @@ If you'd rather write your own CSS, leave the setting out. The class names (BEM,
 
 # Formulate 3
 
-In Formulate 3, the basic theme came with the separate Formulate Pro package. You added a link to `/App_Plugins/Formulate.Pro/Themes/Basic/basic.css` and could copy its Sass files. That doesn't apply to Formulate 5.
+In Formulate 3, the basic theme came with the separate Formulate Pro package. You added a link to `/App_Plugins/Formulate.Pro/Themes/Basic/basic.css` and could copy its Sass files. In Formulate 5, you turn the theme on with the setting above, and you can still build your own copy from its Sass source. See "Change the look" in [the plain JavaScript theme docs](https://github.com/Nicholas-Westby/formulate/blob/v5/main/docs/plain-javascript-theme.md#change-the-look).
