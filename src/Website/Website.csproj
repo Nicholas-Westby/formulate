@@ -57,8 +57,11 @@
            Text="-p:FormulateFromPackages=true needs -p:FormulatePackageVersion=, the version of the packs in artifacts/packages to use. Run &quot;npm run test:packages&quot; in tests/e2e to pack a new one." />
     <Error Condition="'$(FormulateFromPackages)' != 'true' and '$(FormulatePackageVersion)' != ''"
            Text="-p:FormulatePackageVersion=$(FormulatePackageVersion) is only used with -p:FormulateFromPackages=true, which is missing, so the site would be built from source." />
-    <!-- A release version such as 5.0.0 could be an old pack in artifacts/packages, or one NuGet already extracted. -->
-    <Error Condition="'$(FormulateFromPackages)' == 'true' and '$(FormulatePackageVersion)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(FormulatePackageVersion)', '^\d+\.\d+\.\d+-[0-9A-Za-z][0-9A-Za-z.-]*$'))"
+    <!--
+      A release version such as 5.0.0 could be an old pack in artifacts/packages, or one NuGet already extracted. CI
+      starts from a fresh checkout, with neither, and a release's run tests the release's own packages, such as 5.1.0.
+    -->
+    <Error Condition="'$(FormulateFromPackages)' == 'true' and '$(FormulatePackageVersion)' != '' and '$(CI)' != 'true' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(FormulatePackageVersion)', '^\d+\.\d+\.\d+-[0-9A-Za-z][0-9A-Za-z.-]*$'))"
            Text="-p:FormulatePackageVersion=$(FormulatePackageVersion) is not a version with a prerelease label, such as 5.0.0-local.g1a2b3c4. Every pack needs a version of its own: NuGet keeps the first copy of a version it extracts, so an old pack with the same version would be used instead. Run &quot;npm run pack:local&quot; in tests/e2e to pack one." />
   </Target>
 

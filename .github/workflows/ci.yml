@@ -1,18 +1,28 @@
 name: CI
 
 # Builds, tests and packs Formulate on every pull request and on every push to v5/main, and on demand.
-# Tags are left to release.yml.
+# A pushed tag runs it through release.yml, which calls this workflow on the tagged commit with the
+# release's version, publishes nothing unless every job here passes, and then publishes the pack job's
+# packages.
 on:
   push:
     branches: [v5/main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: The version to pack, such as 5.1.0. Without it, the packages get the run's own version.
+        type: string
+        required: false
+        default: ''
 
 # Nothing here writes to the repository, so the token only reads.
 permissions:
   contents: read
 
 # A newer push to the same pull request replaces the run in progress. A run on v5/main is never cut off.
+# Called by release.yml, github.workflow is "Release" and github.ref the tag, so each tag gets a group of its own.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/v5/main' }}
@@ -37,6 +47,10 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      # global.json takes the newest SDK installed. The runner image has SDKs of its own, which can be newer
+      # than the one set up above (Formulate 5.0.0 was packed with the .NET 11 SDK), so each job says which.
+      - name: Show the .NET SDK
+        run: dotnet --version
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -54,7 +68,8 @@ jobs:
   # Proves: both browser clients pass their Vitest suites and type-check, and so do the E2E
   # project's own helper tests and type-check, on their own, without the .NET build around them.
   # The back office client is also type-checked against the back office types of Umbraco 18 and 19,
-  # which its scripts install beside its own (scripts/typecheck-umbraco.mjs).
+  # which its scripts install beside its own (scripts/typecheck-umbraco.mjs). The release's script
+  # that writes a release's notes from CHANGELOG.md is tested here too, with CHANGELOG.md's links.
   clients:
     name: Client tests and type checks
     runs-on: ubuntu-latest
@@ -88,6 +103,8 @@ jobs:
           npm ci
           npm run typecheck
           npm run test:unit
+      - name: Release notes script
+        run: node --test .github/scripts/release-notes.test.mjs
 
   # Proves: on the oldest and newest Umbraco of each major in the range, every Umbraco and NPoco
   # type and member the shipped Formulate assemblies reference still exists, with the same
@@ -123,6 +140,8 @@ jobs:
         if: matrix.needs-dotnet-11
         with:
           dotnet-version: 11.0.x
+      - name: Show the .NET SDK
+        run: dotnet --version
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -172,6 +191,8 @@ jobs:
         if: matrix.needs-dotnet-11
         with:
           dotnet-version: 11.0.x
+      - name: Show the .NET SDK
+        run: dotnet --version
       - name: Build the libraries against Umbraco ${{ matrix.umbraco }}
         env:
           UMBRACO: ${{ matrix.umbraco }}
@@ -211,6 +232,8 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      - name: Show the .NET SDK
+        run: dotnet --version
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -232,9 +255,11 @@ jobs:
           fi
 
   # Proves: the solution packs, and gives the packages to later jobs and to people (a download
-  # from the run's page) as the "packages" artifact. Their version is the run's own, such as
-  # 5.0.0-ci.42.1 (run number and attempt), never a release's: NuGet keeps the first copy of a
-  # version it sees, so a CI download installed as 5.0.0 would later hide the real 5.0.0.
+  # from the run's page) as the "packages" artifact. In a release, they get the release's version
+  # (the version input), and they are what release.yml publishes, so the E2E tests below run on
+  # exactly what is published. Otherwise their version is the run's own, such as 5.1.0-ci.42.1 (run
+  # number and attempt), never a release's: NuGet keeps the first copy of a version it sees, so a CI
+  # download installed as 5.1.0 would later hide the real 5.1.0.
   pack:
     name: Pack
     runs-on: ubuntu-latest
@@ -246,6 +271,8 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      - name: Show the .NET SDK
+        run: dotnet --version
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -256,9 +283,14 @@ jobs:
       - name: Choose the version
         id: version
         env:
+          RELEASE_VERSION: ${{ inputs.version }}
           RUN_NUMBER: ${{ github.run_number }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
+          if [ -n "$RELEASE_VERSION" ]; then
+            echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           prefix=$(dotnet msbuild src/Formulate/Formulate.csproj -getProperty:VersionPrefix)
           if ! [[ "$prefix" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "VersionPrefix in src/Directory.Build.props is '$prefix', not a version such as 5.0.0."
@@ -306,13 +338,16 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      # Umbraco 19 targets .NET 11. Only that leg installs the SDK, so the others build on .NET 10.
+      # Umbraco 19 targets .NET 11, so that leg installs its SDK. The others may build with it too, when the
+      # runner image has it (see "Show the .NET SDK").
       # A GA .NET 11 SDK is intended here. A preview SDK would also need "allowPrerelease": true in global.json,
       # which otherwise ignores preview SDKs.
       - uses: actions/setup-dotnet@v6
         if: startsWith(matrix.umbraco, '19.')
         with:
           dotnet-version: 11.0.x
+      - name: Show the .NET SDK
+        run: dotnet --version
       # Only Playwright needs Node: the packages already hold the built clients.
       - uses: actions/setup-node@v7
         with:

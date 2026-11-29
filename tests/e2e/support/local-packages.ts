@@ -49,9 +49,10 @@ export function localPackageVersion(options: { versionPrefix: string; commit: st
 /**
  * What is wrong with a run's FORMULATE_PACKAGE_VERSION, if anything. Without one, the site runs the source
  * projects, which CI must never do: it tests what is shipped. A version goes into the site's start command, so it
- * may hold only what a version can. And it needs a prerelease label, as localPackageVersion and CI's pack job give:
- * NuGet keeps the first copy of a version it extracts, so a run on a release version such as 5.0.0 could get an
- * old pack of that version and never see a new one.
+ * may hold only what a version can. Outside CI it needs a prerelease label, as localPackageVersion gives: NuGet
+ * keeps the first copy of a version it extracts (into the site's obj/FormulatePackages), so a run on a release version
+ * such as 5.0.0 could get an old pack of that version and never see a new one. CI starts from a fresh checkout, with
+ * no old pack, and a release's run (release.yml) tests the release's own packages, such as 5.1.0.
  * @param version FORMULATE_PACKAGE_VERSION, if set.
  * @param options.ci Whether this is a CI run (CI is set).
  * @returns What is wrong, or undefined if nothing is.
@@ -68,7 +69,7 @@ export function packageVersionProblem(version: string | undefined, options: { ci
 		return `FORMULATE_PACKAGE_VERSION "${version}" is not a package version.`;
 	}
 
-	if (!/^\d+\.\d+\.\d+-[0-9A-Za-z][0-9A-Za-z.-]*$/.test(version)) {
+	if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$/.test(version) || (!options.ci && !version.includes('-'))) {
 		return (
 			`FORMULATE_PACKAGE_VERSION ${version} has no prerelease label, such as 5.0.0-local.g1a2b3c4. Every ` +
 			'pack needs a version of its own, or an old pack with the same version could be used instead. Pack one ' +
@@ -91,7 +92,7 @@ export function missingPackages(version: string): Array<string> {
 
 /**
  * Packs every Formulate package into artifacts/packages with a version of its own (see localPackageVersion),
- * with the dotnet on the PATH (the .NET 10 SDK, as CI packs).
+ * with the dotnet on the PATH, as CI packs them.
  * @returns The version.
  */
 export function packLocal(): string {

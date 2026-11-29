@@ -42,7 +42,7 @@ mkdirSync(process.env.FORMULATE_E2E_RUN_FOLDER, { recursive: true });
 
 const packageVersion = process.env.FORMULATE_PACKAGE_VERSION;
 
-// CI tests only what is shipped, and a version needs a prerelease label of its own (see packageVersionProblem).
+// CI tests only what is shipped. Outside CI, a version needs a prerelease label of its own (see packageVersionProblem).
 const versionProblem = packageVersionProblem(packageVersion, { ci: !!process.env.CI });
 
 if (versionProblem) {
