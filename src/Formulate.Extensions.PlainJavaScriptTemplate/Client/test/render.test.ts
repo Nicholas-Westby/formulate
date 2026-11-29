@@ -33,12 +33,14 @@ describe("rendering", () => {
     ]);
     expect(classSet(rows[0].children[0])).toEqual(new Set(["formulate__cell", "formulate__cell--12-columns"]));
 
-    // Text field: the input comes before its label (the themes rely on "input + label").
+    // Text field: the input comes before its label (the themes rely on "input + label"). It is a text box, as
+    // every field built on the text field's renderer with a text-like input type is.
     const name = fieldByLabel(wrapper, "Your Name");
     expect(classSet(name)).toEqual(
       new Set([
         "formulate__field",
         "formulate__field--text",
+        "formulate__field--text-input",
         "formulate__validation-type--required",
       ]),
     );
@@ -54,6 +56,7 @@ describe("rendering", () => {
       new Set([
         "formulate__field",
         "formulate__field--text",
+        "formulate__field--text-input",
         "formulate__validation-type--required",
         "formulate__validation-type--regex",
       ]),
@@ -149,6 +152,11 @@ describe("rendering", () => {
     }
 
     expect(controlByLabel(wrapper, "Birthday").type).toBe("date");
+    // The date field is built on the text field's renderer, but it is not a text box: the theme gives it its own look.
+    expect([...wrapper.querySelectorAll(".formulate__field--text-input")]).toEqual([
+      wrapper.querySelector(".formulate__field--text"),
+    ]);
+    expect(fieldByLabel(wrapper, "Birthday").classList).not.toContain("formulate__field--text-input");
     expect(controlByLabel(wrapper, "I accept the terms").type).toBe("checkbox");
     expect(controlByLabel<HTMLTextAreaElement>(wrapper, "Anything else you'd like to say?").tagName).toBe("TEXTAREA");
 

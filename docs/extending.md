@@ -529,7 +529,7 @@ class RenderPhone extends RenderText {
 registerFieldRenderer("phone", RenderPhone);
 ```
 
-Everything else comes from `RenderText`: the label, the wrapper with its classes (`formulate__field formulate__field--phone`), the placeholder, the validation messages and what the field posts. `RenderDate` is built the same way. The dev site has this sample (`src/Website/wwwroot/scripts/phone-field.js`, with its C# side in `src/Website/SampleFields`), and a browser test checks it.
+Everything else comes from `RenderText`: the label, the wrapper with its classes (`formulate__field formulate__field--phone formulate__field--text-input`), the placeholder, the validation messages and what the field posts. With the last class, which every text box built on `RenderText` gets, the Basic theme styles the field as it does a Text field (see [custom fields](plain-javascript-theme.md#custom-fields)). `RenderDate` is built the same way. The dev site has this sample (`src/Website/wwwroot/scripts/phone-field.js`, with its C# side in `src/Website/SampleFields`), and a browser test checks it.
 
 Any built-in renderer can be extended: see [what the API exports](#what-the-renderers-api-exports).
 

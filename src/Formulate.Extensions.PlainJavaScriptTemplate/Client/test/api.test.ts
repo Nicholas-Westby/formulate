@@ -311,13 +311,53 @@ describe("a renderer built on a built-in one", () => {
     const field = fieldByLabel(formElement, "Phone");
     const input = controlByLabel(formElement, "Phone");
 
-    // The same markup as a text field, but for the input's type and the field type's class.
+    // The same markup as a text field, but for the input's type and the field type's class. The class every
+    // text box has lets the Basic theme style it as it does a text field.
     expect(classSet(field)).toEqual(
-      new Set(["formulate__field", "formulate__field--phone", "formulate__validation-type--required"]),
+      new Set([
+        "formulate__field",
+        "formulate__field--phone",
+        "formulate__field--text-input",
+        "formulate__validation-type--required",
+      ]),
     );
     expect(input.type).toBe("tel");
     expect(input.placeholder).toBe("Phone");
     expect(field.querySelector("label")?.htmlFor).toBe(input.id);
+    expect(input.nextElementSibling).toBe(field.querySelector("label"));
+  });
+
+  it("is marked as a text box only when its input type is one, so a date keeps its own look", () => {
+    const isTextBox: Record<string, boolean> = {
+      text: true,
+      tel: true,
+      email: true,
+      url: true,
+      search: true,
+      password: true,
+      number: true,
+      // The type attribute is not case sensitive.
+      Email: true,
+      date: false,
+      time: false,
+      "datetime-local": false,
+      color: false,
+    };
+    for (const [inputType, expected] of Object.entries(isTextBox)) {
+      resetPage();
+      clearPageState();
+      class RenderCustom extends RenderText {
+        static override inputType = inputType;
+      }
+      registerFieldRenderer("custom", RenderCustom);
+
+      const formElement = render(withField(loadFixture("contact"), makeField("custom", "Custom", "custom")));
+
+      expect(fieldByLabel(formElement, "Custom").classList.contains("formulate__field--text-input"), inputType).toBe(
+        expected,
+      );
+      expect(controlByLabel(formElement, "Custom").getAttribute("type"), inputType).toBe(inputType);
+    }
   });
 });
 
