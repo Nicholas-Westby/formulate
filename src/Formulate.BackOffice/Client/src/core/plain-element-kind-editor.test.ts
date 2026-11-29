@@ -6,14 +6,28 @@ import { FormulateKindEditorSlotElement } from './kind-editor-slot.element.js';
 
 // The field editor that docs/extending.md shows ("An editor for the field's settings"): a plain custom element that
 // imports nothing from Formulate or Umbraco, as another package can write one. Keep the two the same, apart from the
-// types and the override keyword that TypeScript needs.
+// types and the override keyword that TypeScript needs. Here, as in the back office, uui-input is Umbraco UI's own;
+// umb-property-layout is not registered, so it stays a plain element, which keeps its attributes for the tests to read.
 class PhoneFieldEditor extends HTMLElement {
 	#value: { autocomplete?: string } | undefined;
 	#readonly = false;
-	#input = document.createElement('input');
+	#layout = document.createElement('umb-property-layout');
+	#input = document.createElement('uui-input') as HTMLElement & { value: string; readonly: boolean };
 
 	constructor() {
 		super();
+		// Umbraco's property layout, as Formulate's own editors use: the label and description, with the input under them.
+		this.#layout.setAttribute('label', 'Autocomplete');
+		this.#layout.setAttribute('description', "Such as tel, so the browser offers the visitor's own number. Empty leaves it off.");
+		this.#layout.setAttribute('orientation', 'vertical');
+		this.#input.setAttribute('slot', 'editor');
+		this.#input.setAttribute('label', 'Autocomplete');
+		// Spaced and sized as Formulate's own settings are, whose style a site's editor cannot import.
+		this.#layout.style.padding = '0';
+		this.#input.style.width = '100%';
+		this.#layout.append(this.#input);
+
+		// Formulate takes only the change events this element dispatches, not the input's own, which reach it too.
 		this.#input.addEventListener('change', () => {
 			// A new object, which keeps the settings this editor does not edit.
 			this.#value = { ...this.#value, autocomplete: this.#input.value };
@@ -40,13 +54,13 @@ class PhoneFieldEditor extends HTMLElement {
 	}
 
 	override connectedCallback() {
-		this.append(this.#input);
+		this.append(this.#layout);
 		this.#update();
 	}
 
 	#update() {
 		this.#input.value = this.#value?.autocomplete ?? '';
-		this.#input.disabled = this.#readonly;
+		this.#input.readonly = this.#readonly;
 	}
 }
 
@@ -73,14 +87,15 @@ async function renderSlot(props: { value?: unknown; readonly?: boolean }) {
 	slot.addEventListener('change', () => changes.push(slot.value));
 	createTestHost().append(slot);
 	await slot.updateComplete;
-	const findInput = () => slot.shadowRoot!.querySelector<HTMLInputElement>('my-phone-field-editor input');
-	await expect.poll(findInput).not.toBeNull();
+	const findEditor = () => slot.shadowRoot!.querySelector<HTMLElement>('my-phone-field-editor');
+	await expect.poll(() => findEditor()?.querySelector('uui-input')).toBeTruthy();
+	const editor = findEditor()!;
 
-	return { slot, changes, input: findInput()! };
+	return { slot, changes, editor, input: editor.querySelector('uui-input') as HTMLElement & { value: string; readonly: boolean } };
 }
 
 /** Types a value into the input, as a person would, which ends with a change event. */
-function type(input: HTMLInputElement, value: string) {
+function type(input: { value: string } & EventTarget, value: string) {
 	input.value = value;
 	input.dispatchEvent(new Event('change', { bubbles: true }));
 }
@@ -115,11 +130,27 @@ describe('a field editor written as a plain custom element, as the extending gui
 		registerPhoneEditor();
 		const { slot, input } = await renderSlot({ value: { autocomplete: 'tel' }, readonly: true });
 
-		expect(input.disabled).toBe(true);
+		expect(input.readonly).toBe(true);
 
 		slot.readonly = false;
 		await slot.updateComplete;
 
-		expect(input.disabled).toBe(false);
+		expect(input.readonly).toBe(false);
+	});
+
+	it("shows the setting as Formulate's own editors do, with a label and a description, in Umbraco's property layout", async () => {
+		registerPhoneEditor();
+		const { editor, input } = await renderSlot({ value: { autocomplete: 'tel' } });
+		const layout = editor.querySelector('umb-property-layout')!;
+
+		expect([layout.getAttribute('label'), layout.getAttribute('description'), layout.getAttribute('orientation')]).toStrictEqual([
+			'Autocomplete',
+			"Such as tel, so the browser offers the visitor's own number. Empty leaves it off.",
+			'vertical',
+		]);
+		// The input is the layout's editor, and is named after the setting too.
+		expect([input.parentElement, input.slot, input.getAttribute('label')]).toStrictEqual([layout, 'editor', 'Autocomplete']);
+		// No space above or below the setting, and the input as wide as the box, as Formulate's own settings have.
+		expect([layout.style.padding, input.style.width]).toStrictEqual(['0px', '100%']);
 	});
 });
