@@ -17,13 +17,13 @@ Formulate 4 was never released, so there is nothing to upgrade from there.
 
 ## Before you start
 
-- Formulate 5 has no Umbraco 8 to 17 upgrade path of its own. Upgrade the site to Umbraco 17, 18 or 19 first, using Umbraco's own documentation, or build a new site and bring your content across.
+- Formulate 5 has no Umbraco 8 to 17 upgrade path of its own. Upgrade the site to Umbraco 17 or 18 first, using Umbraco's own documentation, or build a new site and bring your content across.
 - Work on a copy of the site and its database. Keep a copy of the Formulate 3 files described below.
 - The packages have new names. `Formulate`, `Formulate.Binaries`, `Formulate.Deploy` and `Formulate.Pro` are not used any more. The new one is `Umbraco.Community.Formulate`.
 
 ## Steps
 
-1. Get the site running on Umbraco 17.8.2 or later (the latest 17.x is best), 18 or 19.
+1. Get the site running on Umbraco 17.8.2 or later (the latest 17.x is best), 18, or the 19 release candidate.
 2. Remove the old Formulate packages, including Formulate Pro, from the site.
 3. Install `Umbraco.Community.Formulate`:
 
