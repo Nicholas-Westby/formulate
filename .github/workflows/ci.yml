@@ -33,11 +33,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -59,8 +59,8 @@ jobs:
     name: Client tests and type checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -113,17 +113,17 @@ jobs:
           - umbraco: 19.0.0-rc1
             needs-dotnet-11: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       # A GA .NET 11 SDK is intended here. A preview SDK would also need "allowPrerelease": true in global.json,
       # which otherwise ignores preview SDKs.
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         if: matrix.needs-dotnet-11
         with:
           dotnet-version: 11.0.x
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -162,13 +162,13 @@ jobs:
             target-framework: net11.0
             needs-dotnet-11: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       # A GA .NET 11 SDK is intended here. A preview SDK would also need "allowPrerelease": true in global.json,
       # which otherwise ignores preview SDKs.
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         if: matrix.needs-dotnet-11
         with:
           dotnet-version: 11.0.x
@@ -207,11 +207,11 @@ jobs:
     env:
       FORMULATE_TEST_SQLSERVER: Server=localhost,1433;User Id=sa;Password=Formulate-Ci-Passw0rd!;TrustServerCertificate=True
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -242,11 +242,11 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -271,7 +271,7 @@ jobs:
         run: dotnet pack src/Formulate.sln -c Release -p:Version="$VERSION" -o artifacts/packages
       - name: List the packages
         run: ls -l artifacts/packages
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: packages
           path: artifacts/packages/*.nupkg
@@ -298,23 +298,23 @@ jobs:
       # Playwright starts the site on the packages of this version (tests/e2e/playwright.config.ts).
       FORMULATE_PACKAGE_VERSION: ${{ needs.pack.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: packages
           path: artifacts/packages
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       # Umbraco 19 targets .NET 11. Only that leg installs the SDK, so the others build on .NET 10.
       # A GA .NET 11 SDK is intended here. A preview SDK would also need "allowPrerelease": true in global.json,
       # which otherwise ignores preview SDKs.
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         if: startsWith(matrix.umbraco, '19.')
         with:
           dotnet-version: 11.0.x
       # Only Playwright needs Node: the packages already hold the built clients.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -335,7 +335,7 @@ jobs:
         run: npm ci
       - name: Cache the Playwright browser
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('tests/e2e/package-lock.json') }}
@@ -356,7 +356,7 @@ jobs:
         run: npx playwright test
       - name: Upload screenshots and traces
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-failure-${{ matrix.umbraco }}
           path: |
@@ -366,7 +366,7 @@ jobs:
           retention-days: 14
       - name: Upload the sites' logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-site-log-${{ matrix.umbraco }}
           # One folder for each worker's site, such as worker-0/Logs.
