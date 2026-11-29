@@ -131,10 +131,12 @@ namespace Formulate.Web.Tests.PersistenceTests
             var repository = site.Forms();
             var form = PersistenceFixture.NewForm("Blocked");
 
-            // A folder where the entity file should go makes the final move fail.
+            // A folder where the entity file should go makes the final move fail. Linux reports that as an
+            // IOException, and Windows as an UnauthorizedAccessException (access denied).
             Directory.CreateDirectory(Path.Combine(site.FormsFolder, form.Id.ToString("N") + ".form"));
 
-            Assert.ThrowsAny<IOException>(() => repository.Save(form));
+            var error = Record.Exception(() => repository.Save(form));
+            Assert.True(error is IOException or UnauthorizedAccessException, $"Expected the save to fail with a file error, not {error?.GetType().Name ?? "no error"}.");
             Assert.Empty(Directory.GetFiles(site.FormsFolder, "*.tmp"));
         }
     }
