@@ -10,6 +10,7 @@ Not released yet.
 
 - A release is published only when every check in CI passes on its commit, including the .NET tests on Windows, the Store Data migration on SQL Server and the browser tests on the packed packages, and it publishes the packages those browser tests ran on. Its notes on GitHub come from this file.
 - On NuGet, only `Umbraco.Community.Formulate` carries the `formulate` tag, and the packages it brings in say that it is the one to install.
+- Formulate is checked on Umbraco 19.0.0-rc2, the newest release candidate, in place of 19.0.0-rc1. It compiles against it, passes the compatibility check, and passes the browser tests on it.
 
 ### Fixed
 

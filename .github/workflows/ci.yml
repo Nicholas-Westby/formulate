@@ -127,7 +127,7 @@ jobs:
             needs-dotnet-11: false
           - umbraco: 18.3.2
             needs-dotnet-11: false
-          - umbraco: 19.0.0-rc1
+          - umbraco: 19.0.0-rc2
             needs-dotnet-11: true
     steps:
       - uses: actions/checkout@v7
@@ -177,7 +177,7 @@ jobs:
           - umbraco: 18.3.2
             target-framework: ''
             needs-dotnet-11: false
-          - umbraco: 19.0.0-rc1
+          - umbraco: 19.0.0-rc2
             target-framework: net11.0
             needs-dotnet-11: true
     steps:
@@ -324,7 +324,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        umbraco: [17.8.2, 18.0.0, 18.3.2, 19.0.0-rc1]
+        umbraco: [17.8.2, 18.0.0, 18.3.2, 19.0.0-rc2]
     env:
       UMBRACO_SITE_VERSION: ${{ matrix.umbraco }}
       # Playwright starts the site on the packages of this version (tests/e2e/playwright.config.ts).

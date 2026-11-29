@@ -1,5 +1,5 @@
 // Type-checks the client against another version of Umbraco's back office (@umbraco-cms/backoffice), such as
-// 18.3.2 or 19.0.0-rc1, while the client itself builds against the version in package.json. "npm run
+// 18.3.2 or 19.0.0-rc2, while the client itself builds against the version in package.json. "npm run
 // typecheck:18" and "npm run typecheck:19" run it.
 //
 // Usage: node scripts/typecheck-umbraco.mjs <version of @umbraco-cms/backoffice>
