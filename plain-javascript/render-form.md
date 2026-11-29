@@ -50,7 +50,7 @@ To add a field type of your own, or to change how a built-in field renders, see 
 
 # Handling Events
 
-You can respond to the events that Formulate dispatches, such as a successful submission or validation errors. Formulate dispatches them on the `.formulate-wrapper` element. The form view writes that element around each form, so you don't add one yourself. Just render the form and add your script:
+Formulate shows validation messages itself, but it doesn't show a message when a form is sent, or when sending fails. Your page does that by listening for the events Formulate dispatches. Formulate dispatches them on the form, and they bubble up to the `.formulate-wrapper` element that the form view writes around each form, so you don't add one yourself. Just render the form and add your script:
 
 ```html
 @await Component.InvokeAsync("FormulateForm", Model.Form)
@@ -58,75 +58,63 @@ You can respond to the events that Formulate dispatches, such as a successful su
 <script src="/scripts/custom-formulate-script.js" defer></script>
 ```
 
-Here is `custom-formulate-script.js`:
+Here is `custom-formulate-script.js`. It replaces the form with a message once the form is sent, and shows a message below the form when sending fails:
 
 ```js
-/* This file listens for events dispatched by Formulate and responds to them appropriately. */
+// Shows visitors whether their form was sent. Formulate dispatches its
+// events on the form, and they bubble up to the form's wrapper element.
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".formulate-wrapper").forEach((wrapper) => {
+    let failureMessage = null;
+    let hadValidationErrors = false;
 
-// Wait until the page has been parsed, so the wrapper elements exist.
-document.addEventListener("DOMContentLoaded", function () {
+    // Removes the message about a failed attempt, if there is one.
+    const removeFailureMessage = () => {
+      if (failureMessage) {
+        failureMessage.remove();
+        failureMessage = null;
+      }
+    };
 
-    // Variables.
-    let i, wrapper, wrappers = document.querySelectorAll(".formulate-wrapper");
+    // Each attempt starts without the last one's failure message.
+    wrapper.addEventListener("formulate: submit: started", () => {
+      removeFailureMessage();
+    });
 
-    // Process each wrapper element that Formulate writes around a form.
-    for (i = 0; i < wrappers.length; i++) {
-        wrapper = wrappers[i];
-        (function (wrapper) {
+    // On success, replace the form with a message. You can do what you
+    // like here (e.g., show a hidden element).
+    wrapper.addEventListener("formulate form: submit: success", (e) => {
+      e.target.replaceWith("Form submitted!");
+    });
 
-            // Variables.
-            let validationListElement;
+    // Formulate shows the validation errors. Only note that they came.
+    wrapper.addEventListener("formulate: submit: validation errors", () => {
+      hadValidationErrors = true;
+    });
 
-            // On form submit, remove the form and display a success message. You can do what you like here
-            // (e.g., show a hidden element).
-            wrapper.addEventListener("formulate form: submit: success", function (e) {
-                let form = e.target;
-                form.parentNode.replaceChild(document.createTextNode("Form submitted!"), form);
-                if (validationListElement) {
-                    validationListElement.parentNode.removeChild(validationListElement);
-                }
-                validationListElement = null;
-            });
-
-            // When proceeding to the next step in a multi-step form, clear any validation errors.
-            wrapper.addEventListener("formulate: validation: next: success", function () {
-                if (validationListElement) {
-                    validationListElement.parentNode.removeChild(validationListElement);
-                }
-                validationListElement = null;
-            });
-
-            // When there is an error, show an alert dialog. Feel free to change this to something
-            // that makes more sense for your project.
-            wrapper.addEventListener("formulate form: submit: failure", function () {
-                alert("Unknown error. Please try again.");
-            });
-
-            // When there are validation errors, add a list of error messages to the bottom of the
-            // form. If you remove this, the error messages will still be shown inline below each field.
-            wrapper.addEventListener("formulate: submit: validation errors", function (e) {
-                let i, message, messages = e.detail.messages, form = e.target, listElement, itemElement;
-                listElement = document.createElement("ul");
-                listElement.classList.add("formulate__validation-summary");
-                for (i = 0; i < messages.length; i++) {
-                    message = messages[i];
-                    itemElement = document.createElement("li");
-                    itemElement.classList.add("formulate__validation-summary__error");
-                    itemElement.appendChild(document.createTextNode(message));
-                    listElement.appendChild(itemElement);
-                }
-                if (validationListElement) {
-                    validationListElement.parentNode.replaceChild(listElement, validationListElement);
-                }
-                validationListElement = listElement;
-                form.parentNode.appendChild(listElement);
-            });
-
-        })(wrapper);
-    }
-
+    // The failure event fires when the form could not be sent. It also
+    // fires when the server finds errors in the form, and then the
+    // validation errors event follows at once. So wait a moment, and
+    // only show a message if no validation errors followed.
+    wrapper.addEventListener("formulate form: submit: failure", () => {
+      hadValidationErrors = false;
+      setTimeout(() => {
+        if (hadValidationErrors) {
+          return;
+        }
+        removeFailureMessage();
+        failureMessage = document.createElement("p");
+        failureMessage.setAttribute("role", "alert");
+        failureMessage.textContent =
+          "Sorry, the form could not be sent. Please try again.";
+        wrapper.appendChild(failureMessage);
+      }, 0);
+    });
+  });
 });
 ```
+
+Formulate shows each validation message below its field, and in a summary at the end of the form. To show the messages your own way instead, call `e.preventDefault()` in a listener for `formulate: submit: validation errors`. Formulate then leaves out the summary, and `e.detail.messages` lists the messages.
 
 Next up, you'll want to style the form: [Styles](/plain-javascript/styles), or turn on the optional [basic theme](/pro/basic-theme).
 
