@@ -320,6 +320,12 @@ The projects:
 DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test src/Formulate.sln
 ```
 
+Two Store Data tests run the migration and the CSV export on a real SQL Server. They skip themselves unless `FORMULATE_TEST_SQLSERVER` holds a connection string for a server where they may create databases. Each creates a database of its own and drops it afterwards. CI runs them on SQL Server 2022:
+
+```
+FORMULATE_TEST_SQLSERVER='Server=localhost,1433;User Id=sa;Password=...;TrustServerCertificate=True' dotnet test src/Formulate.Extensions.StoreData.Tests --filter "FullyQualifiedName~SqlServerMigrationTests"
+```
+
 Client tests and type checks, in each of `src/Formulate.BackOffice/Client` and `src/Formulate.Extensions.PlainJavaScriptTemplate/Client`:
 
 ```
@@ -367,7 +373,7 @@ dotnet build src/Formulate/Formulate.csproj -c Release '-p:UmbracoCompileRange=[
 dotnet build src/Formulate/Formulate.csproj -c Release '-p:UmbracoCompileRange=[19.0.0-rc1]' -p:TargetFramework=net11.0 -p:SkipClientBuild=true
 ```
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the build, the tests, the compatibility and compile checks, and the browser tests on the packed packages, on every pull request and on every push to `v5/main`.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the build and the .NET tests on Linux and Windows, the client tests, the SQL Server tests, the compatibility and compile checks, and the browser tests on the packed packages, on every pull request and on every push to `v5/main`. A release runs all of it again on the tagged commit, with the release's version, and publishes the packages those browser tests ran on, and nothing if any check fails (see [Publishing Formulate](docs/publishing.md)). CI also tests the script that writes a release's notes from `CHANGELOG.md`: `node --test .github/scripts/release-notes.test.mjs`.
 
 ## Contributing
 
