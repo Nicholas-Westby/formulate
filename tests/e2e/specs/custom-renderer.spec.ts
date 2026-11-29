@@ -1,4 +1,4 @@
-import type { Page, Response } from '@playwright/test';
+import type { Locator, Page, Response } from '@playwright/test';
 import { KINDS, createKindItem } from '../fixtures/formulate-api.ts';
 import { callManagementApi } from '../fixtures/management-api.ts';
 import { expect, test } from '../fixtures/seeded-page.ts';
@@ -35,9 +35,22 @@ async function readSubmissions(page: Page, formId: string): Promise<Submission[]
 	return result.items;
 }
 
+/** What the Basic theme sets on a text box: its border, colors and size. */
+const BOX = ['border-top', 'background-color', 'width', 'height', 'padding-top', 'font-size', 'color'];
+/** What the Basic theme sets on a text box's label, to place it inside the box in place of a placeholder. */
+const LABEL = ['position', 'top', 'left', 'line-height', 'font-size', 'color'];
+
+/** An element's computed values of the CSS properties. */
+function looks(element: Locator, properties: string[]) {
+	return element.evaluate(
+		(x, names) => Object.fromEntries(names.map((name) => [name, getComputedStyle(x).getPropertyValue(name)])),
+		properties,
+	);
+}
+
 test.use({ actionTimeout: 15_000 });
 
-test('a custom field renderer built on a built-in one renders, validates and is stored, from modules that load once', async ({ page, context, seededPage }) => {
+test('a custom field renderer built on a built-in one renders, looks like a text field, validates and is stored, from modules that load once', async ({ page, context, seededPage }) => {
 	void seededPage;
 	test.setTimeout(180_000);
 	const kinds = await findKinds(page);
@@ -46,11 +59,12 @@ test('a custom field renderer built on a built-in one renders, validates and is 
 		kindId: KINDS.mandatory,
 		configuration: { message: PHONE_REQUIRED },
 	});
+	const name = formField(fieldKind(kinds, 'Text'), 'Name', 'name');
 	const phone = formField(fieldKind(kinds, 'Phone'), 'Phone', 'phone', { validations: [required] });
 	const send = formField(fieldKind(kinds, 'Button'), 'Send', 'send', { configuration: { buttonKind: 'Submit' } });
 	const { formId, layoutId } = await createForm(page, kinds, {
 		name: 'Custom renderer form',
-		fields: [phone, send],
+		fields: [name, phone, send],
 		handlers: [{ kindId: STORE_DATA_KIND_ID, name: 'Store Data', alias: 'storeData', enabled: true }],
 	});
 	const created = await createPage(page, 'Custom renderer', layoutId);
@@ -78,11 +92,23 @@ test('a custom field renderer built on a built-in one renders, validates and is 
 		await expect(input).toHaveAttribute('placeholder', 'Phone');
 		await expect(field).toHaveClass(/formulate__validation-type--required/);
 
-		// Its validation shows in the browser, from the base class.
+		// The Basic theme styles it as it does the Text field, with no CSS of its own: the same box, with the label
+		// inside it where a placeholder would be (formulate__field--text-input, which the base class adds).
+		await expect(field).toHaveClass(/formulate__field--text-input/);
+		const nameInput = form.getByLabel('Name', { exact: true });
+		const label = field.locator('label');
+		const nameLabel = form.locator('.formulate__field--text label');
+		expect(await looks(input, BOX)).toEqual(await looks(nameInput, BOX));
+		expect(await looks(label, LABEL)).toEqual(await looks(nameLabel, LABEL));
+		await expect(label, 'the label sits in the box').toHaveCSS('position', 'absolute');
+
+		// Its validation shows in the browser, from the base class, in the theme's error color.
 		await form.getByRole('button', { name: 'Send' }).click();
 		await expect(field.locator('.formulate__inline-validation-summary')).toContainText(PHONE_REQUIRED);
 		await expect(input).toHaveAttribute('aria-invalid', 'true');
 		await expect(form.locator('.formulate__validation-summary')).toContainText(PHONE_REQUIRED);
+		await expect(input).toHaveCSS('border-top-color', 'rgb(255, 0, 0)');
+		await expect(label).toHaveCSS('color', 'rgb(255, 0, 0)');
 		await site.screenshot({ path: screenshotPath('custom-renderer-errors.png'), fullPage: true });
 
 		// It is sent, and the page shows its thank-you.

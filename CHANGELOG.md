@@ -12,6 +12,7 @@ Not released yet.
 - On NuGet, only `Umbraco.Community.Formulate` carries the `formulate` tag, and the packages it brings in say that it is the one to install.
 - Formulate is checked on Umbraco 19.0.0-rc2, the newest release candidate, in place of 19.0.0-rc1. It compiles against it, passes the compatibility check, and passes the browser tests on it.
 - The Basic theme styles the list of validation messages at the end of the form like the messages below the fields: bold, in the error color, with no bullets. It shows each message once, and the `formulate: submit: validation errors` event still lists every message.
+- The Basic theme styles a field built on `RenderText` with a text-like input, such as the docs' phone field, as it does a Text field, with the label inside the box. Such a field gets the class `formulate__field--text-input`, and `$formulate-text-input-types` sets which input types count. A date field doesn't get the class. A site that styled such a field its own way now gets the theme's rules on it too, so to keep its look, remove the class after `super(...)` with `this.getElement().classList.remove("formulate__field--text-input")`.
 
 ### Fixed
 

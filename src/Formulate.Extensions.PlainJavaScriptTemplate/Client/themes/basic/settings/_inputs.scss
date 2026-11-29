@@ -1,0 +1,4 @@
+// The input types the theme styles as text boxes, as it does a Text field's input, in any field with the class
+// formulate__field--text-input. RenderText adds that class (to a Text field, and to a field built on RenderText,
+// such as a phone field) when its input type is text, tel, email, url, search, password or number.
+$formulate-text-input-types: "text", "tel", "email", "url", "search", "password", "number" !default;

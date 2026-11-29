@@ -1,4 +1,18 @@
+@use 'sass:list';
 @use '../settings' as *;
+
+// The text boxes of a field with the class formulate__field--text-input (see settings/_inputs.scss), such as
+// input:is([type=text], [type=tel]). Each rule for a Text field's input applies to them too.
+$text-inputs: ();
+@each $type in $formulate-text-input-types {
+    $text-inputs: list.append($text-inputs, '[type=#{$type}]', $separator: comma);
+}
+@if list.length($text-inputs) == 0 {
+    // With no types, the selector matches no input.
+    $text-inputs: 'input:not(input)';
+} @else {
+    $text-inputs: 'input:is(#{$text-inputs})';
+}
 
 .formulate__field {
 
@@ -20,13 +34,15 @@
     input[type=text],
     input[type=date],
     textarea,
-    select {
+    select,
+    &--text-input #{$text-inputs} {
         width: 100%;
         padding-left: 10px;
     }
 
     // Set the height of the text fields.
-    input[type=text] {
+    input[type=text],
+    &--text-input #{$text-inputs} {
         height: 50px;
         line-height: 40px;
         padding-top: 10px;

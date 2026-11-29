@@ -99,7 +99,7 @@ The picker's property editor alias is `Formulate.FormLayoutPicker`. The componen
 
 The Plain JavaScript template (the built-in one) writes the form's data into a script block and loads the renderer, which builds the form in the browser. The renderer is a set of small ES modules in `/App_Plugins/Formulate/PlainJavaScript/`, each in a readable and a minified file. The page loads `formulate.min.js` with `<script type="module">`, after a `<link rel="modulepreload">` for each module, so the browser asks for them all at once. The renderer and the theme are added once per page, even when the page has several forms. Forms render with no styles unless you turn on the Basic theme.
 
-Settings for the renderer and the theme are under [Settings](#settings). To change how the form looks, see [the Plain JavaScript Basic theme](docs/plain-javascript-theme.md). To change how a field renders, or to add a field type of your own, see [Changing how forms render in the browser](docs/extending.md#changing-how-forms-render-in-the-browser). A phone field, for example, is a few lines built on the text field:
+Settings for the renderer and the theme are under [Settings](#settings). To change how the form looks, see [the Plain JavaScript Basic theme](docs/plain-javascript-theme.md). To change how a field renders, or to add a field type of your own, see [Changing how forms render in the browser](docs/extending.md#changing-how-forms-render-in-the-browser). A phone field, for example, is a few lines built on the text field, and the Basic theme styles it as one:
 
 ```js
 import { RenderText, registerFieldRenderer } from "/App_Plugins/Formulate/PlainJavaScript/api.min.js";

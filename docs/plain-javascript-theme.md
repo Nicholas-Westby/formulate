@@ -32,7 +32,7 @@ If you prefer to add the stylesheet yourself, leave `Theme` as `"none"` and link
 
 The theme is written in Sass (SCSS syntax). The NuGet package ships only the compiled CSS, so get the source from the Formulate repository at [`src/Formulate.Extensions.PlainJavaScriptTemplate/Client/themes/basic/`](https://github.com/Nicholas-Westby/formulate/tree/v5/main/src/Formulate.Extensions.PlainJavaScriptTemplate/Client/themes/basic). Copy that `basic` folder into your own project, next to the Sass file you compile, then compile it with your own values.
 
-The values you can change are Sass variables in the `settings` folder, grouped by kind (`_colors.scss`, `_sizes.scss`, `_spacing.scss`, `_borders.scss`, `_fonts.scss`, `_shadows.scss`, `_timings.scss`, `_breakpoints.scss` and `_gradients.scss`). Every variable starts with `$formulate-` and has a default, so you only set the ones you want to change.
+The values you can change are Sass variables in the `settings` folder, grouped by kind (`_colors.scss`, `_sizes.scss`, `_spacing.scss`, `_borders.scss`, `_fonts.scss`, `_inputs.scss`, `_shadows.scss`, `_timings.scss`, `_breakpoints.scss` and `_gradients.scss`). Every variable starts with `$formulate-` and has a default, so you only set the ones you want to change.
 
 Use `@use ... with (...)` in your own Sass file:
 
@@ -58,6 +58,14 @@ Link the compiled file from your layout and leave `Theme` as `"none"`, so the de
 For example, `$formulate-color--border` sets the color of every border on the form. Changing it to `#48a` gives blue borders on the fields, checkboxes, radio buttons and buttons.
 
 The Basic theme needs dart-sass 1.33 or later, because it uses the `@use` and `@forward` rules and `math.div`.
+
+## Custom fields
+
+The theme styles Formulate's own field types by their classes, such as `formulate__field--text`. A field type of your own has the class `formulate__field--<type>`, such as `formulate__field--phone`, and the theme has no rules for it.
+
+A field whose renderer is built on `RenderText`, such as [the phone field](extending.md#a-renderer-built-on-a-built-in-one), needs no CSS of its own. When its input is a text box, the field also gets the class `formulate__field--text-input`, and the theme styles the input as it does a Text field's: the same box, the label inside it, and the same error color. The input types that count are `text`, `tel`, `email`, `url`, `search`, `password` and `number`, so a Date field doesn't get the class. To change which of them the theme styles, set `$formulate-text-input-types` (in `settings/_inputs.scss`) when you compile it.
+
+Style any other field of your own by its class. To keep a field built on `RenderText` out of the theme's text box rules, remove the class in its renderer's constructor, after `super(...)`: `this.getElement().classList.remove("formulate__field--text-input")`.
 
 ## Notes
 
