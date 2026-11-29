@@ -134,6 +134,37 @@ namespace Formulate.Web.Tests.UtilityTests
         }
 
         [Fact]
+        public async Task The_upload_limit_message_names_the_field_by_its_label_as_the_form_shows_it()
+        {
+            var site = new Site();
+            site.Settings.MaxUploadBytes = 1024;
+            var photo = site.Field(UploadFieldDefinition.Constants.KindId, "Photo");
+            photo.Label = "A photo for your badge (optional)";
+
+            var output = await site.SubmitFiles(Unreadable(photo.Id, "badge.png", 1025));
+
+            var error = Assert.Single(output.Errors);
+            // The error keeps the field's name for scripts; only the message is for the visitor.
+            Assert.Equal("Photo", error.FieldName);
+            Assert.Equal(new[] { "The file for \"A photo for your badge (optional)\" is too large. Files can be up to 1 KB." }, error.Messages);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task The_upload_limit_message_names_a_field_with_a_blank_label_by_its_name(string label)
+        {
+            var site = new Site();
+            site.Settings.MaxUploadBytes = 1024;
+            var photo = site.Field(UploadFieldDefinition.Constants.KindId, "Photo");
+            photo.Label = label;
+
+            var output = await site.SubmitFiles(Unreadable(photo.Id, "badge.png", 1025));
+
+            Assert.Equal(new[] { "The file for \"Photo\" is too large. Files can be up to 1 KB." }, Assert.Single(output.Errors).Messages);
+        }
+
+        [Fact]
         public async Task A_file_at_the_upload_limit_is_accepted()
         {
             var site = new Site();

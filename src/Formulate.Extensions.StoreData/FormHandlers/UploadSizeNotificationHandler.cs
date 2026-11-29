@@ -44,8 +44,12 @@ namespace Formulate.Extensions.StoreData.FormHandlers
 
                 if (values.GetValues().Any(x => (x.Data?.LongLength ?? 0) > maxBytes))
                 {
+                    // What the form calls the field: its label, or its name when it has no label. A blank label shows
+                    // no text on the page, so a field with one is named by its name too.
+                    var shownName = string.IsNullOrWhiteSpace(field.Label) ? field.Name : field.Label;
+
                     notification.CancelSubmission(
-                        $"The file for \"{field.Name}\" is too large. Files can be up to {UploadSizes.Describe(maxBytes)}.");
+                        $"The file for \"{shownName}\" is too large. Files can be up to {UploadSizes.Describe(maxBytes)}.");
 
                     return;
                 }

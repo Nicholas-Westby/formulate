@@ -29,6 +29,32 @@ public sealed class UploadSizeNotificationHandlerTests
     }
 
     [Fact]
+    public void An_oversized_upload_names_the_field_by_its_label_as_the_form_shows_it()
+    {
+        var field = new PersistedFormField { Id = Guid.NewGuid(), KindId = UploadKind, Name = "Resume", Label = "Your résumé (optional)" };
+        var notification = Notification(field, bytes: 2048, handlerKind: StoreDataKind);
+
+        Handler(maxBytes: 1024).Handle(notification);
+
+        Assert.True(notification.Cancel);
+        Assert.Equal("The file for \"Your résumé (optional)\" is too large. Files can be up to 1 KB.", notification.CancelMessage);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void An_oversized_upload_names_a_field_without_a_label_by_its_name(string? label)
+    {
+        var field = new PersistedFormField { Id = Guid.NewGuid(), KindId = UploadKind, Name = "Resume", Label = label! };
+        var notification = Notification(field, bytes: 2048, handlerKind: StoreDataKind);
+
+        Handler(maxBytes: 1024).Handle(notification);
+
+        Assert.Equal("The file for \"Resume\" is too large. Files can be up to 1 KB.", notification.CancelMessage);
+    }
+
+    [Fact]
     public void The_default_limit_is_described_in_megabytes()
     {
         var field = new PersistedFormField { Id = Guid.NewGuid(), KindId = UploadKind, Name = "Resume" };
