@@ -61,7 +61,7 @@ Every view has this model:
 
 * `Values`: the first value of each field, by field alias (or by name, when a field has no alias), such as `Model.Values.FirstName`. `Values.Url` and `Values.PageName` are the page the form was on. A value that is missing is `null`. An upload's value is an `EmailDataFile`, with `FileName`, `FileData` and `ContentType`.
 * `CollectionValues`: every value of each field, as an `object[]`, such as `Model.CollectionValues.FavoriteColors`. A missing value is an empty array. `GetRawValues()` lists them all, so you can loop through the fields without knowing their names.
-* `SenderEmail` and `RecipientEmails`: the sender, and the recipients in alphabetical order.
+* `SenderEmail` and `RecipientEmails`: the sender, and the recipients in alphabetical order. `RecipientEmails` includes Bcc addresses, so a view should not print it. The sample views don't.
 * `Subject` and `Message`: the subject and the message set on the handler.
 * `Helper`: helps with common jobs. `Model.Helper.AttachFile(Model.Values.Photo)` attaches an uploaded file.
 
