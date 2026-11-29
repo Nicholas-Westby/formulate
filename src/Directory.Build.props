@@ -29,7 +29,7 @@
   <PropertyGroup>
     <!--
       CI's compile checks build the libraries against one exact version, such as
-      -p:UmbracoCompileRange=[19.0.0-rc1]. A compile range given like that is the supported range too (unless that
+      -p:UmbracoCompileRange=[19.0.0-rc2]. A compile range given like that is the supported range too (unless that
       is given as well), since a lower Umbraco for the meta package than its libraries ask for fails restore as a
       downgrade (NU1605). At this line, a compile range can only have come from the command line.
     -->
@@ -45,7 +45,7 @@
     <TargetFramework Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(UmbracoCompileVersion)', '19.0.0'))">net11.0</TargetFramework>
     <!-- The exact version the dev site runs. -->
     <UmbracoSiteVersion Condition="'$(UmbracoSiteVersion)' == ''">17.8.2</UmbracoSiteVersion>
-    <!-- First segment of the site version. Split as a string, since "19.0.0-rc1" is not a System.Version. -->
+    <!-- First segment of the site version. Split as a string, since "19.0.0-rc2" is not a System.Version. -->
     <UmbracoMajor>$(UmbracoSiteVersion.Split('.')[0])</UmbracoMajor>
   </PropertyGroup>
 

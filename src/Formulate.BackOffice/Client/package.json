@@ -16,7 +16,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc",
     "typecheck:18": "node scripts/typecheck-umbraco.mjs 18.3.2",
-    "typecheck:19": "node scripts/typecheck-umbraco.mjs 19.0.0-rc1",
+    "typecheck:19": "node scripts/typecheck-umbraco.mjs 19.0.0-rc2",
     "generate-client": "npm ci --prefix scripts --no-audit --no-fund && node scripts/generate-client.mjs"
   },
   "devDependencies": {
