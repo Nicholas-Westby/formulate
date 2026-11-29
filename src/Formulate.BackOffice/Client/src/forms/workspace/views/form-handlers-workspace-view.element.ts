@@ -1,4 +1,4 @@
-import { css, customElement, html } from '@umbraco-cms/backoffice/external/lit';
+import { customElement, html } from '@umbraco-cms/backoffice/external/lit';
 import { umbOpenModal } from '@umbraco-cms/backoffice/modal';
 import type { FormHandlerDefinitionModel } from '../../../api/index.js';
 import type { FormulateDefinitionsContext } from '../../../core/definitions.context.js';
@@ -72,24 +72,14 @@ export class FormulateFormHandlersWorkspaceViewElement extends FormulateFormItem
 		this._workspace?.moveHandler(id, index);
 	}
 
-	protected override renderRowContent(handler: FormulateFormHandlerModel, position: number) {
+	protected override renderRowEnd(handler: FormulateFormHandlerModel, position: number) {
 		// Shows Enabled; a screen reader hears which handler it is for.
 		return html`<uui-toggle
-			class="enabled"
 			label=${this.localize.term('formulate_enabled')}
 			aria-label=${this.localize.term('formulate_enabledItem', handler.name ?? '', position)}
 			.checked=${handler.enabled}
 			@change=${(event: Event) => this._workspace?.setHandlerEnabled(handler.id, (event.target as HTMLInputElement).checked)}></uui-toggle>`;
 	}
-
-	static override styles = [
-		...FormulateFormItemsViewElement.styles,
-		css`
-			.enabled {
-				margin-right: var(--uui-size-space-4);
-			}
-		`,
-	];
 }
 
 export { FormulateFormHandlersWorkspaceViewElement as element };

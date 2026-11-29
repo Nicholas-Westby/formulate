@@ -15,6 +15,7 @@ Not released yet.
 ### Fixed
 
 - `Umbraco.Community.Formulate.BackOffice` and `Umbraco.Community.Formulate.Extensions.PlainJavaScriptTemplate` held each browser file three times, under `staticwebassets/`, `content/` and `contentFiles/`. A project that referenced either package directly, such as a site's extension project, failed to build with "Sequence contains more than one element". Each file is now in the package once, and every pack checks it.
+- The handlers' Enabled switches line up at the end of each row, after the handler's kind, whatever the kinds of the handlers around them.
 
 ## 5.0.0
 
