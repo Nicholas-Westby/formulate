@@ -6,6 +6,10 @@ All notable changes to Formulate are in this file. Formulate follows [semantic v
 
 Not released yet.
 
+### Changed
+
+- On NuGet, only `Umbraco.Community.Formulate` carries the `formulate` tag, and the packages it brings in say that it is the one to install.
+
 ### Fixed
 
 - `Umbraco.Community.Formulate.BackOffice` and `Umbraco.Community.Formulate.Extensions.PlainJavaScriptTemplate` held each browser file three times, under `staticwebassets/`, `content/` and `contentFiles/`. A project that referenced either package directly, such as a site's extension project, failed to build with "Sequence contains more than one element". Each file is now in the package once, and every pack checks it.

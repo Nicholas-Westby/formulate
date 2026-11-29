@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>true</IsPackable>
     <Title>Formulate.BackOffice</Title>
-    <Description>Backoffice functionality for Formulate, an advanced form builder for Umbraco.</Description>
+    <Description>Part of Formulate, a form builder for Umbraco: the back office API and screens. Install Umbraco.Community.Formulate, which brings this in.</Description>
     <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
     <!-- "dotnet build" runs the back office client's npm build (see src/Directory.Build.targets). -->
     <FormulateClientDirectory>Client</FormulateClientDirectory>

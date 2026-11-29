@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <IsPackable>true</IsPackable>
         <Title>Formulate.Web</Title>
-        <Description>Web functionality for Formulate, an advanced form builder for Umbraco.</Description>
+        <Description>Part of Formulate, a form builder for Umbraco: the storage of forms and their rendering on the site. Install Umbraco.Community.Formulate, which brings this in.</Description>
     </PropertyGroup>
 
     <ItemGroup>

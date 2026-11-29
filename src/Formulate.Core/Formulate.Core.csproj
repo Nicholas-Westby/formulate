@@ -3,7 +3,7 @@
     <PropertyGroup>
         <IsPackable>true</IsPackable>
         <Title>Formulate.Core</Title>
-        <Description>Core functionality for Formulate, an advanced form builder for Umbraco.</Description>
+        <Description>Part of Formulate, a form builder for Umbraco: forms, fields, validations, handlers and the submission pipeline. Install Umbraco.Community.Formulate, which brings this in.</Description>
     </PropertyGroup>
 
     <ItemGroup>
