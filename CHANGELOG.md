@@ -18,6 +18,7 @@ Not released yet.
 - The Basic theme styles the list of validation messages at the end of the form like the messages below the fields: bold, in the error color, with no bullets. It shows each message once, and the `formulate: submit: validation errors` event still lists every message.
 - The Basic theme styles a field built on `RenderText` with a text-like input, such as the docs' phone field, as it does a Text field, with the label inside the box. Such a field gets the class `formulate__field--text-input`, and `$formulate-text-input-types` sets which input types count. A date field doesn't get the class. A site that styled such a field its own way now gets the theme's rules on it too, so to keep its look, remove the class after `super(...)` with `this.getElement().classList.remove("formulate__field--text-input")`.
 - The Basic theme gives every input, text area and drop down in a field the page's font (`$formulate-font-family--field`, `inherit`), where browsers used their own, such as monospace in text areas. The rule has no specificity, so a site's own font rules still win. Buttons keep their font. Set the variable to `false` to leave the fields' fonts as they were.
+- The Basic theme's red, `$formulate-color--red`, which `$formulate-color--error` takes by default, is `#c00` instead of `#f00`, so error text meets WCAG AA on white (5.9:1, where `#f00` has 4:1). A site can set `$formulate-color--error: #f00` to get the old red back.
 
 ### Fixed
 
