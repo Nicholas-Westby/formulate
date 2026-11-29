@@ -69,7 +69,7 @@
     <PackageProjectUrl>https://www.formulate.rocks/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Nicholas-Westby/formulate</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>umbraco umbraco-cms forms form-builder formulate</PackageTags>
+    <PackageTags>umbraco umbraco-cms forms form-builder</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
   </PropertyGroup>

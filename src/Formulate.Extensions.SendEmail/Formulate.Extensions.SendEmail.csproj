@@ -14,7 +14,7 @@
         -->
         <GenerateRazorMetadataSourceChecksumAttributes>true</GenerateRazorMetadataSourceChecksumAttributes>
         <Title>Formulate.Extensions.SendEmail</Title>
-        <Description>An email notification extension for Formulate, an advanced form builder for Umbraco.</Description>
+        <Description>Part of Formulate, a form builder for Umbraco: the Send Email and Designed Email handlers. Install Umbraco.Community.Formulate, which brings this in.</Description>
     </PropertyGroup>
 
     <ItemGroup>

@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <IsPackable>true</IsPackable>
         <Title>Formulate.Extensions.SendData</Title>
-        <Description>A data sending extension for Formulate, an advanced form builder for Umbraco.</Description>
+        <Description>Part of Formulate, a form builder for Umbraco: the Send Data handler. Install Umbraco.Community.Formulate, which brings this in.</Description>
     </PropertyGroup>
 
     <ItemGroup>

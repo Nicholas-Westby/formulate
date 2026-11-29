@@ -8,7 +8,7 @@
         <!-- The view is compiled into the assembly and served from the RCL, so no files are copied to sites. -->
         <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
         <Title>Formulate.Extensions.PlainJavaScriptTemplate</Title>
-        <Description>A plain JavaScript template extension for Formulate, an advanced form builder for Umbraco.</Description>
+        <Description>Part of Formulate, a form builder for Umbraco: the form renderer (plain JavaScript) and the Basic theme. Install Umbraco.Community.Formulate, which brings this in.</Description>
         <!-- Serve wwwroot at the site root, so the script is at /App_Plugins/Formulate/PlainJavaScript/formulate.min.js (not under /_content). -->
         <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
         <!--

@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <IsPackable>true</IsPackable>
         <Title>Formulate.Extensions.StoreData</Title>
-        <Description>A data storage extension for Formulate, an advanced form builder for Umbraco.</Description>
+        <Description>Part of Formulate, a form builder for Umbraco: the Store Data handler and the submissions API. Install Umbraco.Community.Formulate, which brings this in.</Description>
     </PropertyGroup>
 
     <ItemGroup>
