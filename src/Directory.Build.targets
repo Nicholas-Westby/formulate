@@ -171,6 +171,19 @@
            Text="@(_FormulateClientCheckPackage) is missing @(_FormulateClientCheckMissing->Count()) of the @(_FormulateClientCheckExpected->Count()) files in $(FormulateClientOutputDirectory) from staticwebassets/: @(_FormulateClientCheckMissing->'%(RecursiveDir)%(Filename)%(Extension)', ', ')." />
     <Message Importance="high" Text="@(_FormulateClientCheckPackage->'%(Filename)%(Extension)') holds each of the @(_FormulateClientCheckExpected->Count()) files in $(FormulateClientOutputDirectory) once, under staticwebassets/." />
     <RemoveDir Directories="$(_FormulateClientCheckFolder)" />
+    <OnError ExecuteTargets="FormulateDeleteFailedPackage" />
+  </Target>
+
+  <!--
+    Deletes the package a pack just made when a check of it fails, since the check runs after the package is written,
+    so that nothing can pick up a bad package by mistake. Run by the checks' OnError, here and in the back office.
+  -->
+  <Target Name="FormulateDeleteFailedPackage">
+    <ItemGroup>
+      <_FormulateFailedPackage Include="@(NuGetPackOutput)" Condition="'%(Extension)' == '.nupkg'" />
+    </ItemGroup>
+    <Delete Files="@(_FormulateFailedPackage)" />
+    <Message Importance="high" Text="Deleted @(_FormulateFailedPackage->'%(Filename)%(Extension)'), as it failed a check." />
   </Target>
 
 </Project>

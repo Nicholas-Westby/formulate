@@ -58,6 +58,8 @@
     <Error Condition="'$(_FormulateManifestVersion)' != '$(_FormulateNuspecVersion)'" Text="The packed umbraco-package.json gives version '$(_FormulateManifestVersion)', but the package is $(_FormulateNuspecVersion). Build the back office client for this version (without -p:SkipClientBuild=true) before packing." />
     <Message Importance="high" Text="The packed umbraco-package.json gives $(_FormulateManifestVersion), the package's version." />
     <RemoveDir Directories="$(_FormulatePackedCheckFolder)" />
+    <!-- In src/Directory.Build.targets. -->
+    <OnError ExecuteTargets="FormulateDeleteFailedPackage" />
   </Target>
 
 </Project>
