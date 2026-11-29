@@ -106,14 +106,15 @@ describe("accessibility", () => {
     expect(document.activeElement).toBe(controlByLabel(formElement, "Email Address"));
   });
 
-  it("puts role=alert on a wrapper around the validation summary, so the list stays a list", async () => {
+  it("puts role=alert on a wrapper around the validation summary, and role=list on the list itself", async () => {
     const { formElement } = render("contact");
 
     await clickAndWaitForErrors(formElement, "Send Message");
 
     const list = formElement.querySelector(".formulate__validation-summary");
     expect(list?.tagName).toBe("UL");
-    expect(list?.hasAttribute("role")).toBe(false);
+    // Safari and VoiceOver stop treating a list without bullets as a list, unless it has the role.
+    expect(list?.getAttribute("role")).toBe("list");
     const alert = list?.parentElement;
     expect(alert?.tagName).toBe("DIV");
     expect(alert?.getAttribute("role")).toBe("alert");
@@ -127,6 +128,16 @@ describe("accessibility", () => {
     await success;
 
     expect(formElement.querySelector("[role='alert']")).toBeNull();
+  });
+
+  it("gives the list of messages below a field role=list, so it stays a list without bullets", async () => {
+    const { formElement } = render("contact");
+
+    await clickAndWaitForErrors(formElement, "Send Message");
+
+    const list = fieldByLabel(formElement, "Email Address").querySelector(".formulate__inline-validation-summary");
+    expect(list?.tagName).toBe("UL");
+    expect(list?.getAttribute("role")).toBe("list");
   });
 
   it("names controls with their labels rather than aria-label, so descriptions are included", () => {
