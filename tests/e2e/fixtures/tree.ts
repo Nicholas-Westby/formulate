@@ -32,13 +32,21 @@ export function treeItem(scope: Locator, name: string): Locator {
 	return scope.locator(`uui-menu-item[label="${name}"]`);
 }
 
-/** Shows a tree item's children, unless they are shown already. */
+/**
+ * Shows a tree item's children, unless they are shown already. The tree can show them itself at any moment, as
+ * Umbraco does for the ancestors of the item a workspace shows, once it has loaded them. When that happens between
+ * the look and the click, the click hides them again, so it looks again and clicks again until they stay shown.
+ */
 export async function expandTreeItem(item: Locator) {
-	if (!(await item.evaluate((element) => (element as HTMLElement & { showChildren?: boolean }).showChildren))) {
-		await item.locator('#caret-button').first().click();
-	}
+	const shown = () => item.evaluate((element) => (element as HTMLElement & { showChildren?: boolean }).showChildren);
 
-	await expect.poll(() => item.evaluate((element) => (element as HTMLElement & { showChildren?: boolean }).showChildren)).toBe(true);
+	await expect(async () => {
+		if (!(await shown())) {
+			await item.locator('#caret-button').first().click();
+		}
+
+		await expect.poll(shown, { timeout: 2_000 }).toBe(true);
+	}).toPass({ timeout: 15_000 });
 }
 
 /**
