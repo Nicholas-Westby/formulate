@@ -25,6 +25,7 @@ Not released yet.
 - The handlers' Enabled switches line up at the end of each row, after the handler's kind, whatever the kinds of the handlers around them.
 - A file over `Formulate:Submissions:MaxUploadBytes` or `Formulate:StoreData:MaxUploadBytes` is refused with a message that names its field by its label, as the form shows it, or by its name when the label is blank. The error's field name is still the field's name.
 - The Regular Expression editor, the README and the extending guide say that an empty value is tested too, so a pattern for an optional field must also match one, such as `^$|^\d{5}$`.
+- The lists of validation messages have `role="list"`, so Safari and VoiceOver still read them as lists.
 - The [extending guide](docs/extending.md) says to give a kind's settings class `[DataContract]` and each setting `[DataMember(Name = "...")]`. Formulate gives the editor the settings under their C# names and ignores `[JsonPropertyName]`, so without them a saved setting is missing when its dialog opens again. The guide's settings editor example also shows its setting with a label and a description, in Umbraco's property layout.
 
 ## 5.0.0

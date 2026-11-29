@@ -65,6 +65,8 @@ export function addValidationMessages(
   }
   const listElement = document.createElement("ul");
   listElement.classList.add("formulate__inline-validation-summary");
+  // A list styled without bullets (as the Basic theme does) is no longer a list to Safari and VoiceOver.
+  listElement.setAttribute("role", "list");
   // The field's controls point at this ID with aria-describedby.
   listElement.id = generateId("formulate-validation-");
   for (const message of messages) {
@@ -236,6 +238,8 @@ export function showValidationSummary(formElement: HTMLFormElement, messages: re
   wrapperElement.setAttribute("role", "alert");
   const listElement = document.createElement("ul");
   listElement.classList.add(summaryClass);
+  // As for the messages below a field, the role keeps it a list without bullets.
+  listElement.setAttribute("role", "list");
   for (const message of new Set(messages)) {
     const itemElement = document.createElement("li");
     itemElement.classList.add(`${summaryClass}__error`);
