@@ -44,6 +44,20 @@ function rulesOf(css: string): Array<{ selectors: string[]; declarations: string
   }));
 }
 
+/** The contrast ratio of two colors written as #rgb or #rrggbb, as WCAG works it out (from 1:1 to 21:1). */
+function contrast(first: string, second: string): number {
+  const luminance = (color: string) => {
+    const hex = color.length === 4 ? [...color.slice(1)].map((x) => x + x).join("") : color.slice(1);
+    const [red, green, blue] = [0, 2, 4].map((index) => {
+      const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const [lighter, darker] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 /** The text boxes that the theme styles in a field with the class formulate__field--text-input, by default. */
 const textInputs = "input:is([type=text], [type=tel], [type=email], [type=url], [type=search], [type=password], [type=number])";
 
@@ -79,8 +93,27 @@ describe("the Basic theme", () => {
   it("shows the validation summary at the end of the form like the messages below each field", () => {
     expect(css).toMatch(/\.formulate__validation-summary\s*\{[^}]*list-style: none;[^}]*padding: 0;/);
     expect(css).toMatch(
-      /\.formulate__validation-summary__error\s*\{[^}]*color: #f00;[^}]*margin-top: 5px;[^}]*font-weight: bold;/,
+      /\.formulate__validation-summary__error\s*\{[^}]*color: #c00;[^}]*margin-top: 5px;[^}]*font-weight: bold;/,
     );
+  });
+
+  it("writes error messages in a color with enough contrast on white and on a focused field's grey (WCAG AA)", () => {
+    // AA asks for 4.5:1 for text of a normal size. The messages are on the page (white here), and a text box's label
+    // turns the error color inside its box, which is grey while it has focus.
+    const colors = new Set(
+      rulesOf(css)
+        .filter((x) => x.selectors.some((selector) => /validation-summary__error|form-alert__message/.test(selector)))
+        .map((x) => /(?:^|;|\s)color: (#[0-9a-f]{3,6});/.exec(x.declarations)?.[1]),
+    );
+    expect([...colors]).toEqual(["#c00"]);
+    expect(contrast("#c00", "#fff")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#c00", "#eee")).toBeGreaterThanOrEqual(4.5);
+    // The old red did not pass.
+    expect(contrast("#f00", "#fff")).toBeLessThan(4.5);
+
+    const custom = compile(" with ($formulate-color--error: #f00)");
+    expect(custom.warnings).toEqual([]);
+    expect(custom.css).toMatch(/\.formulate__validation-summary__error\s*\{[^}]*color: #f00;/);
   });
 
   it("styles a text box in a field marked formulate__field--text-input with every rule a Text field's has", () => {

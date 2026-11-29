@@ -107,8 +107,9 @@ test('a custom field renderer built on a built-in one renders, looks like a text
 		await expect(field.locator('.formulate__inline-validation-summary')).toContainText(PHONE_REQUIRED);
 		await expect(input).toHaveAttribute('aria-invalid', 'true');
 		await expect(form.locator('.formulate__validation-summary')).toContainText(PHONE_REQUIRED);
-		await expect(input).toHaveCSS('border-top-color', 'rgb(255, 0, 0)');
-		await expect(label).toHaveCSS('color', 'rgb(255, 0, 0)');
+		// The theme's $formulate-color--error, #c00.
+		await expect(input).toHaveCSS('border-top-color', 'rgb(204, 0, 0)');
+		await expect(label).toHaveCSS('color', 'rgb(204, 0, 0)');
 		await site.screenshot({ path: screenshotPath('custom-renderer-errors.png'), fullPage: true });
 
 		// It is sent, and the page shows its thank-you.

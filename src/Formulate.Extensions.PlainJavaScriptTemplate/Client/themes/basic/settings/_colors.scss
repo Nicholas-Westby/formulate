@@ -2,8 +2,9 @@
 $formulate-color--black: #000 !default;
 $formulate-color--black-transparent: #0000 !default;
 $formulate-color--white: #fff !default;
-$formulate-color--red: #f00 !default;
-$formulate-color--red-transparent: #f000 !default;
+// A red dark enough for text on white to meet WCAG AA (5.9:1; #f00 is 4:1).
+$formulate-color--red: #c00 !default;
+$formulate-color--red-transparent: #c000 !default;
 $formulate-color--grey: #888 !default;
 $formulate-color--grey-light: #eee !default;
 $formulate-color--blue-super-light: #f6f6ff !default;
