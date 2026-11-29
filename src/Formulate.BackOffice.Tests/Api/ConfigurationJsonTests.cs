@@ -68,6 +68,50 @@ public class ConfigurationJsonTests
         Assert.Empty(_logger.Entries);
     }
 
+    /// <summary>A kind's settings, written as a site's own class might be, with plain properties.</summary>
+    private sealed class PlainSettings
+    {
+        public int MaxStars { get; set; } = 7;
+    }
+
+    /// <summary>The same, named with System.Text.Json's attribute.</summary>
+    private sealed class JsonPropertyNameSettings
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("maxStars")]
+        public int MaxStars { get; set; } = 7;
+    }
+
+    /// <summary>The same, named with [DataMember] on a class without [DataContract].</summary>
+    private sealed class DataMemberWithoutDataContractSettings
+    {
+        [System.Runtime.Serialization.DataMember(Name = "maxStars")]
+        public int MaxStars { get; set; } = 7;
+    }
+
+    /// <summary>The same, as docs/extending.md shows it ("A field with its own configuration").</summary>
+    [System.Runtime.Serialization.DataContract]
+    private sealed class DataMemberSettings
+    {
+        [System.Runtime.Serialization.DataMember(Name = "maxStars")]
+        public int MaxStars { get; set; } = 7;
+    }
+
+    [Fact]
+    public void A_definitions_settings_reach_the_editor_by_their_csharp_names_unless_data_members_name_them()
+    {
+        var json = Create();
+        string NamesOf(object settings) =>
+            string.Join(", ", json.FromDefinition(() => settings, null, "form 'x'", "field 'y'")!.Value.EnumerateObject().Select(x => x.Name));
+
+        // docs/extending.md says so: an editor that reads value.maxStars finds it only with [DataContract] and
+        // [DataMember(Name = "maxStars")]. [DataMember] on a class without [DataContract] is not read, and nor is
+        // System.Text.Json's [JsonPropertyName].
+        Assert.Equal("MaxStars", NamesOf(new PlainSettings()));
+        Assert.Equal("MaxStars", NamesOf(new JsonPropertyNameSettings()));
+        Assert.Equal("MaxStars", NamesOf(new DataMemberWithoutDataContractSettings()));
+        Assert.Equal("maxStars", NamesOf(new DataMemberSettings()));
+    }
+
     [Fact]
     public void A_definition_that_throws_falls_back_to_the_stored_json_and_warns_naming_the_entity()
     {

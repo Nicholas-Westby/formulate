@@ -110,6 +110,54 @@ Field categories are in `FormFieldConstants.Categories`: `Content`, `Inputs`, `C
 
 Use `FormField<TConfig>`. Read the configuration in `CreateField` from `settings.Data`, the JSON the editor saved, with `IJsonUtility` (in `Formulate.Core.Utilities`). Return the configuration for the editor from `GetBackOfficeConfiguration`. Configuration that cannot be read makes the API refuse the save with a 400 that names the item. A stored item whose configuration cannot be read is skipped and logged when the form renders.
 
+Give the configuration class `[DataContract]`, and give each of its properties `[DataMember]` with the name the editor uses:
+
+```csharp
+using System.Runtime.Serialization;
+
+[DataContract]
+public sealed class PhoneFieldConfiguration
+{
+    [DataMember(Name = "autocomplete")]
+    public string Autocomplete { get; set; } = string.Empty;
+}
+```
+
+Formulate sends the editor what `GetBackOfficeConfiguration` returns, with each property under its C# name, such as `Autocomplete`, unless `[DataMember]` gives it another. The editor reads the name it saved, such as `autocomplete`. Without the attributes, it finds nothing under that name: it shows its default instead of the saved setting, and can save that default over it. `[DataMember]` is ignored in a class without `[DataContract]`, and so is System.Text.Json's `[JsonPropertyName]`. With `[DataContract]`, only the properties that have `[DataMember]` are read and written. Handlers, validations, data values and layouts need the same attributes on their settings.
+
+The field takes the configuration, and its definition reads it in both places:
+
+```csharp
+public sealed class PhoneField : FormField<PhoneFieldConfiguration>
+{
+    public PhoneField(IFormFieldSettings settings, PhoneFieldConfiguration configuration) : base(settings, configuration)
+    {
+    }
+}
+
+// In PhoneFieldDefinition:
+private readonly IJsonUtility _jsonUtility;
+
+public PhoneFieldDefinition(IJsonUtility jsonUtility)
+{
+    _jsonUtility = jsonUtility;
+}
+
+public override FormField CreateField(IFormFieldSettings settings)
+{
+    var configuration = _jsonUtility.Deserialize<PhoneFieldConfiguration>(settings.Data) ?? new PhoneFieldConfiguration();
+
+    return new PhoneField(settings, configuration);
+}
+
+public override object GetBackOfficeConfiguration(IFormFieldSettings settings)
+{
+    return _jsonUtility.Deserialize<PhoneFieldConfiguration>(settings.Data) ?? new PhoneFieldConfiguration();
+}
+```
+
+The editor for these settings is under [an editor for the field's settings](#an-editor-for-the-fields-settings).
+
 ### Validating a value on the server
 
 Override `ValidateStrings` (or `ValidateFiles`) on the field. Return the messages for the visitor. The base class runs the field's validations, so call it too:
@@ -185,6 +233,8 @@ public sealed class LogHandlerDefinition : FormHandlerDefinition
 }
 ```
 
+`GetBackOfficeConfiguration` gives the handler's editor its settings. A handler with settings returns them in a class with `[DataContract]` and `[DataMember]` names, as [a field with its own configuration](#a-field-with-its-own-configuration) does.
+
 How handlers run:
 
 - Each enabled handler runs on its own. When one throws, Formulate logs the handler's name and the form, and the others still run.
@@ -219,7 +269,7 @@ public sealed class NoUrlsValidation : Validation
 }
 ```
 
-`ValidateFiles` is for upload fields. The definition is a class that implements `IValidationDefinition`. It has no base class, so it also implements `KindId`, `Name`, `IsLegacy` and `EditorAlias`. Its `CreateValidation(PersistedValidation entity)` returns the validation, and `GetBackOfficeConfiguration(PersistedValidation entity)` the editor's configuration.
+`ValidateFiles` is for upload fields. The definition is a class that implements `IValidationDefinition`. It has no base class, so it also implements `KindId`, `Name`, `IsLegacy` and `EditorAlias`. Its `CreateValidation(PersistedValidation entity)` returns the validation, and `GetBackOfficeConfiguration(PersistedValidation entity)` the editor's configuration. Give the configuration's class `[DataContract]` and its properties `[DataMember]` names, as for [a field with its own configuration](#a-field-with-its-own-configuration).
 
 A message can use the field's own values. `ValidationMessage.ReplaceFieldTokens(message, field)` (in `Formulate.Core.Validations`) replaces `{name}`, `{alias}` and `{label}`, in any letter case, with the field's name, alias and label, and `{{}` with `{`. Formulate calls it on every message the server returns for a field, so a custom validation's messages get the replacement without any code. On the page, only the messages of the Mandatory and Regular Expression types are replaced. The configuration of a custom validation type is sent to the browser as its map gives it.
 
@@ -232,13 +282,13 @@ A validation of a kind that is not installed is skipped, with a warning that nam
 Data values are lists of items for fields such as drop downs and radio button lists. Derive from `DataValuesDefinition`:
 
 - `CreateDataValues(PersistedDataValues entity)` returns an `IDataValues` (`new DataValues(entity, items)`, where `items` is a list of `KeyValuePair<string, string>`).
-- `GetBackOfficeConfiguration(PersistedDataValues entity)` returns the editor's configuration.
+- `GetBackOfficeConfiguration(PersistedDataValues entity)` returns the editor's configuration. Give the configuration's class `[DataContract]` and its properties `[DataMember]` names, as for [a field with its own configuration](#a-field-with-its-own-configuration).
 
 `IGetDataValuesItemsUtility.GetValues` takes a `fieldId` (new in 5.0). Fields with a data values reference that is missing log a warning.
 
 ## Layouts and templates
 
-A layout places a form's fields in rows and cells. Implement `ILayoutDefinition` (see `BasicLayoutDefinition` for an example). A new layout starts in the back office with the configuration `GetDefaultConfiguration()` gives. By default that is what `GetBackOfficeConfiguration` gives for a layout stored without one. A layout is shown by a template. A template is a Razor view in a view component folder:
+A layout places a form's fields in rows and cells. Implement `ILayoutDefinition` (see `BasicLayoutDefinition` for an example). A new layout starts in the back office with the configuration `GetDefaultConfiguration()` gives. By default that is what `GetBackOfficeConfiguration` gives for a layout stored without one. Give the configuration's class `[DataContract]` and its properties `[DataMember]` names, as `BasicLayoutConfiguration` does (see [a field with its own configuration](#a-field-with-its-own-configuration)). A layout is shown by a template. A template is a Razor view in a view component folder:
 
 ```csharp
 using System;
@@ -291,7 +341,7 @@ An editor is a custom element. Register it with the manifest's `element` (the pa
 
 | Property | What it is |
 | --- | --- |
-| `value` | The kind's configuration, exactly as the API stores it: whatever JSON your definition reads, or `undefined` (or `null`) when the item has none yet. |
+| `value` | The kind's configuration, as its definition's `GetBackOfficeConfiguration` returns it, or as it is stored when that returns `null`. It is `undefined` (or `null`) when the item has none yet. See [a field with its own configuration](#a-field-with-its-own-configuration) for the names its keys get. |
 | `context` | Where the editor is shown: `{ formFields, formId }`. `formFields` are the fields of the form being edited (a handler editor can offer them to pick from). `formId` is the form's id, and is missing while the form is new and not yet saved. A layout always has a form. Validation and data values editors get no `context`. |
 | `readonly` | `true` when nothing may be changed. |
 | `manifest` | The editor's own manifest, so one element can serve several aliases and read its `meta`. |
@@ -317,7 +367,7 @@ A handler editor is written the same way, with the type `formulateHandlerEditor`
 
 ### An editor for a custom layout
 
-A custom layout kind gets its editor the same way: implement `ILayoutDefinition`, give it an `EditorAlias`, and register a `formulateLayoutEditor` whose `meta.editorAlias` is that alias. Its `value` is the layout's configuration, whatever JSON your definition reads. A new layout starts with the configuration `GetDefaultConfiguration()` gives (see [Layouts and templates](#layouts-and-templates)). `context` is `{ formFields, formId }` for the layout's form, so the editor can lay out those fields. The template choice is above your editor and is not yours to draw. Formulate's Basic layout editor is the built-in example (`src/Formulate.BackOffice/Client/src/editors/layouts/basic`).
+A custom layout kind gets its editor the same way: implement `ILayoutDefinition`, give it an `EditorAlias`, and register a `formulateLayoutEditor` whose `meta.editorAlias` is that alias. Its `value` is the layout's configuration, as its definition's `GetBackOfficeConfiguration` returns it (see [the element](#the-element)). A new layout starts with the configuration `GetDefaultConfiguration()` gives (see [Layouts and templates](#layouts-and-templates)). `context` is `{ formFields, formId }` for the layout's form, so the editor can lay out those fields. The template choice is above your editor and is not yours to draw. Formulate's Basic layout editor is the built-in example (`src/Formulate.BackOffice/Client/src/editors/layouts/basic`).
 
 ### The Management API
 
@@ -663,21 +713,36 @@ An editor is an Umbraco back office extension of the type `formulateFieldEditor`
 
 The element gets these properties:
 
-- `value`: the field's configuration as it is saved (any JSON your field reads), or nothing for a new field. Keep the settings you do not edit, and set a new object for each change rather than changing the old one.
+- `value`: the field's configuration, as its definition's `GetBackOfficeConfiguration` returns it (see [a field with its own configuration](#a-field-with-its-own-configuration)), or as it was saved when that returns `null`. A new field may have none. Keep the settings you do not edit, and set a new object for each change rather than changing the old one.
 - `readonly`: true when nothing may be changed.
 - `context`: where the editor is shown, such as `{ formId, formFields }`.
 
 After each change, the element sets `value` to the new configuration and dispatches a `change` event from itself. The back office sets `value` and `readonly` again whenever they change, so the element shows them each time. A test in the back office (`src/Formulate.BackOffice/Client/src/core/plain-element-kind-editor.test.ts`) runs this editor.
+
+The editor shows its setting as Formulate's own editors do: Umbraco's property layout (`umb-property-layout`) gives it a label and a description, and Umbraco's text box (`uui-input`) goes in the layout's `editor` slot. The back office defines both, so the editor still needs no build step and imports nothing. Formulate's own editors take their spacing from a style in Formulate's bundle (`FORMULATE_SETTINGS_STYLES`), which a site's editor cannot import, so the example sets the layout's padding and the input's width itself. A padding of `0` suits one setting. An editor with more settings gives each `var(--uui-size-space-2)` above and below, apart from above the first and below the last, as that style does.
 
 ```js
 // /App_Plugins/MyFields/phone-field-editor.js
 export default class PhoneFieldEditor extends HTMLElement {
   #value;
   #readonly = false;
-  #input = document.createElement("input");
+  #layout = document.createElement("umb-property-layout");
+  #input = document.createElement("uui-input");
 
   constructor() {
     super();
+    // Umbraco's property layout, as Formulate's own editors use: the label and description, with the input under them.
+    this.#layout.setAttribute("label", "Autocomplete");
+    this.#layout.setAttribute("description", "Such as tel, so the browser offers the visitor's own number. Empty leaves it off.");
+    this.#layout.setAttribute("orientation", "vertical");
+    this.#input.setAttribute("slot", "editor");
+    this.#input.setAttribute("label", "Autocomplete");
+    // Spaced and sized as Formulate's own settings are, whose style a site's editor cannot import.
+    this.#layout.style.padding = "0";
+    this.#input.style.width = "100%";
+    this.#layout.append(this.#input);
+
+    // Formulate takes only the change events this element dispatches, not the input's own, which reach it too.
     this.#input.addEventListener("change", () => {
       // A new object, which keeps the settings this editor does not edit.
       this.#value = { ...this.#value, autocomplete: this.#input.value };
@@ -704,13 +769,13 @@ export default class PhoneFieldEditor extends HTMLElement {
   }
 
   connectedCallback() {
-    this.append(this.#input);
+    this.append(this.#layout);
     this.#update();
   }
 
   #update() {
     this.#input.value = this.#value?.autocomplete ?? "";
-    this.#input.disabled = this.#readonly;
+    this.#input.readonly = this.#readonly;
   }
 }
 
