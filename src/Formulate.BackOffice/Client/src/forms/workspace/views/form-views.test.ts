@@ -92,6 +92,22 @@ function rowsOf(shadow: ShadowRoot) {
 	});
 }
 
+/**
+ * Where each row puts its tags and switches: what is in uui-ref-node's tag slot, and what is in its default slot (the
+ * children with no slot, and their children), by their tag names.
+ */
+function slotsOf(shadow: ShadowRoot) {
+	return [...shadow.querySelectorAll('.row uui-ref-node')].map((ref) => {
+		const children = [...ref.children];
+		return {
+			tag: children.filter((child) => child.slot === 'tag').map((child) => child.localName),
+			default: children
+				.filter((child) => child.slot === '')
+				.map((child) => [child.localName, ...[...child.children].map((grandchild) => grandchild.localName)]),
+		};
+	});
+}
+
 function rowButton(shadow: ShadowRoot, index: number, label: string) {
 	return shadow.querySelectorAll('.row')[index].querySelector(`uui-action-bar uui-button[label="${label}"]`)!;
 }
@@ -108,6 +124,17 @@ describe('Formulate form Fields view', () => {
 			{ icon: 'icon-document-dashed-line', name: 'Name', detail: 'name', tags: ['Text', 'formulate_validationCount'] },
 			{ icon: 'icon-autofill', name: 'State', detail: 'state', tags: ['Drop Down'] },
 			{ icon: 'icon-alert', name: 'formulate_unnamed', detail: '', tags: ['formulate_unknownKind'] },
+		]);
+	});
+
+	it("shows a field's tags in uui-ref-node's tag slot, where Umbraco's own lists show them", async () => {
+		const form = contactForm();
+		form.fields[0].validations = [MANDATORY_ID];
+		const { shadow } = await openView(new FormulateFormFieldsWorkspaceViewElement(), [], form);
+
+		expect(slotsOf(shadow)).toStrictEqual([
+			{ tag: ['uui-tag', 'uui-tag'], default: [] },
+			{ tag: ['uui-tag'], default: [] },
 		]);
 	});
 
@@ -344,6 +371,21 @@ describe('Formulate form Handlers view', () => {
 			{ icon: 'icon-lightning', name: 'Backup', detail: '', tags: ['Store Data'] },
 		]);
 		expect([...shadow.querySelectorAll<HTMLInputElement>('.row uui-toggle')].map((toggle) => toggle.checked)).toStrictEqual([true, false]);
+	});
+
+	it("ends each handler's row with its switch, after its kind's tag, so the switches line up whatever the kinds", async () => {
+		const form = contactForm();
+		form.handlers.push({ id: 'd3a0c629-5f1b-4e7d-8a4c-1b3e5a7c9d11', kindId: UNKNOWN_KIND, name: 'Old', alias: null, enabled: true });
+		const { shadow } = await openView(new FormulateFormHandlersWorkspaceViewElement(), [], form);
+
+		// Both in the default slot: Umbraco UI 2.1 (in Umbraco 17.8 and 18.3) puts uui-ref-node's tag slot after the
+		// default slot, and 2.2 (in Umbraco 19, and in these tests) puts it inside the button that opens the handler,
+		// where a click on a switch would open the dialog.
+		expect(slotsOf(shadow)).toStrictEqual([
+			{ tag: [], default: [['span', 'uui-tag', 'uui-toggle']] },
+			{ tag: [], default: [['span', 'uui-tag', 'uui-toggle']] },
+		]);
+		expect(rowsOf(shadow).map((row) => row.tags)).toStrictEqual([['Store Data'], ['formulate_unknownKind']]);
 	});
 
 	it("names each handler's switch after the handler, keeping Enabled as what it shows", async () => {

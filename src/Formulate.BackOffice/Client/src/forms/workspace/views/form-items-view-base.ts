@@ -136,17 +136,21 @@ export abstract class FormulateFormItemsViewElement<Item extends FormulateFormIt
 	protected abstract setItems(items: ReadonlyArray<Item>): void;
 	protected abstract moveItem(id: string, index: number): void;
 
-	/** Tags shown after the kind's name, such as how many validations a field has. */
+	/**
+	 * Tags shown after the kind's name, such as how many validations a field has. Give them slot="tag", for
+	 * uui-ref-node's tag slot; a row with an end (renderRowEnd) shows them with its end instead.
+	 */
 	protected renderTags(_item: Item): TemplateResult | typeof nothing {
 		return nothing;
 	}
 
 	/**
-	 * What a row shows after the item's name, such as whether a handler is enabled.
+	 * What a row shows at its end, after its tags, such as whether a handler is enabled. It ends every row at the
+	 * same place, whatever the tags before it, so it lines up from row to row.
 	 * @param _item The item.
 	 * @param _position The item's position, from 1, to name it by when it has no name.
 	 */
-	protected renderRowContent(_item: Item, _position: number): TemplateResult | typeof nothing {
+	protected renderRowEnd(_item: Item, _position: number): TemplateResult | typeof nothing {
 		return nothing;
 	}
 
@@ -243,21 +247,35 @@ export abstract class FormulateFormItemsViewElement<Item extends FormulateFormIt
 		`;
 	}
 
+	/**
+	 * The tags of a row: its kind's, then the view's own. Without an end (renderRowEnd), they go in uui-ref-node's tag
+	 * slot. With one, such as a handler's switch, they go with it in the default slot, so that it ends the row. Where
+	 * the tag slot is depends on Umbraco UI's version: 2.1 (in Umbraco 17.8 and 18.3) puts it after the default slot,
+	 * and 2.2 (in Umbraco 19, and in this client's tests) puts it inside the button that opens the item, where a click
+	 * on a switch would open the item's dialog too.
+	 */
+	#renderTagsAndEnd(item: Item, kind: Kind | undefined, position: number) {
+		const end = this.renderRowEnd(item, position);
+		const kindTag = (slot: 'tag' | typeof nothing) =>
+			this._kinds.length > 0
+				? html`<uui-tag slot=${slot} size="s" look="secondary">${kind?.name ?? this.localize.term('formulate_unknownKind')}</uui-tag>`
+				: nothing;
+
+		return end === nothing
+			? html`${kindTag('tag')}${this.renderTags(item)}`
+			: html`<span class="end">${kindTag(nothing)}${this.renderTags(item)}${end}</span>`;
+	}
+
 	#renderRow(item: Item, position: number) {
 		const kind = this.#kindOf(item);
 		const name = this.#nameOf(item);
 		const icon = this.#iconOf(kind);
-		const kindsKnown = this._kinds.length > 0;
 
 		return html`
 			<div class="row" data-key=${item.id} ?data-picked-up=${this.#keyboard.pickedUp === item.id}>
 				${this.#keyboard.renderHandle(item.id, this.localize.term('formulate_moveItem', item.name ?? '', position))}
 				<uui-ref-node name=${name} detail=${item.alias ?? ''} @open=${() => this.#edit(item)}>
-					${icon ? html`<umb-icon slot="icon" name=${icon}></umb-icon>` : nothing} ${this.renderRowContent(item, position)}
-					${kindsKnown
-						? html`<uui-tag slot="tag" size="s" look="secondary">${kind?.name ?? this.localize.term('formulate_unknownKind')}</uui-tag>`
-						: nothing}
-					${this.renderTags(item)}
+					${icon ? html`<umb-icon slot="icon" name=${icon}></umb-icon>` : nothing} ${this.#renderTagsAndEnd(item, kind, position)}
 					<!-- A screen reader hears which item each action is for. -->
 					<uui-action-bar slot="actions">
 						<uui-button
@@ -309,6 +327,15 @@ export abstract class FormulateFormItemsViewElement<Item extends FormulateFormIt
 
 			uui-tag {
 				white-space: nowrap;
+			}
+
+			/* The tags of a row with an end, and the end, such as a handler's switch, kept whole. */
+			.end {
+				display: flex;
+				align-items: center;
+				flex-shrink: 0;
+				gap: var(--uui-size-space-4);
+				margin: 0 var(--uui-size-2);
 			}
 
 			#add {
