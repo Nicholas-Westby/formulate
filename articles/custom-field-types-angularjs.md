@@ -187,6 +187,5 @@ You should now have a working custom field type. Here were the steps you took:
 * Create a C# class that implements the `IFormFieldType` interface.
 * Render the field renderer used by the Responsive Bootstrap Angular (RBA) template (on the frontend of the website).
 
-If you have created a custom field type, be sure to [let me know](https://github.com/Nicholas-Westby/formulate/issues) so it can be
-considered for incorporation into the core of Formulate.
-If you have any questions, feel free to post a message in the [forum](https://our.umbraco.org/projects/backoffice-extensions/formulate/formulate-questions/).
+If you have created a custom field type, be sure to [let me know on GitHub](https://github.com/Nicholas-Westby/formulate/issues) so it can be
+considered for incorporation into the core of Formulate. You can ask questions there too.

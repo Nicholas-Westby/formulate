@@ -8,8 +8,8 @@ title: Creating Custom Formulate Field Types with Plain JavaScript
 
 # Plain JavaScript or AngularJS?
 
-You are currently reading the documentation for adding custom fields with AngularJS.
-If you are working with the Plain JavaScript template, you will instead want to read [Custom Field Types (AngularJS)](/articles/custom-field-types-angularjs).
+You are currently reading the documentation for adding custom fields with the Plain JavaScript template.
+If you are working with AngularJS, you will instead want to read [Custom Field Types (AngularJS)](/articles/custom-field-types-angularjs).
 
 # Custom Formulate Field Types
 
@@ -149,10 +149,10 @@ class CustomField {
 // Store the field renderer configuration on the window so Formulate can access it.
 let key = "formulate-plain-js-fields";
 window[key] = window[key] || [];
-window[key] = {
+window[key].push({
     key: "CustomField",
     renderer: CustomField
-};
+});
 
 
 
@@ -375,6 +375,5 @@ You should now have a working custom field type. Here were the steps you took:
 * Create a C# class that implements the `IFormFieldType` interface.
 * Render the field renderer used by the plain JavaScript template (on the frontend of the website).
 
-If you have created a custom field type, be sure to [let me know](https://github.com/Nicholas-Westby/formulate/issues) so it can be
-considered for incorporation into the core of Formulate.
-If you have any questions, feel free to post a message in the [forum](https://our.umbraco.org/projects/backoffice-extensions/formulate/formulate-questions/).
+If you have created a custom field type, be sure to [let me know on GitHub](https://github.com/Nicholas-Westby/formulate/issues) so it can be
+considered for incorporation into the core of Formulate. You can ask questions there too.

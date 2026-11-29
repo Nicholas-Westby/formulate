@@ -51,4 +51,4 @@ Here are a few pages that will help you get started with Formulate:
 
 If you have a question or find a problem, please [open an issue on GitHub](https://github.com/Nicholas-Westby/formulate/issues). You can also [contact me](https://www.nicholaswestby.com/contact/) directly.
 
-Using Formulate 3 with Umbraco 8? The pages above that mention Formulate 3 still apply to you. The old tutorials and the [forum](https://our.umbraco.com/packages/backoffice-extensions/formulate/formulate-questions/) are still there.
+Using Formulate 3 with Umbraco 8? The pages above that mention Formulate 3 still apply to you. The Formulate 3 versions of the tutorials are on GitHub: [Simple Form](https://github.com/Nicholas-Westby/formulate/blob/8be60957722c14072d6926dc21b008660ba3d824/simple-form.md), [Complex Form](https://github.com/Nicholas-Westby/formulate/blob/8be60957722c14072d6926dc21b008660ba3d824/complex-form.md) and [Validations](https://github.com/Nicholas-Westby/formulate/blob/8be60957722c14072d6926dc21b008660ba3d824/validations.md).

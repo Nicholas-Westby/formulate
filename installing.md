@@ -25,4 +25,4 @@ The package ID is `Umbraco.Community.Formulate`. The old `Formulate` package on 
 
 # Installing Formulate 3
 
-Formulate 3 is for Umbraco 8. You can install it with the [Formulate](https://www.nuget.org/packages/Formulate/) NuGet package, or by downloading the ZIP file from [Umbraco.com](https://our.umbraco.org/projects/backoffice-extensions/formulate/) and using "Install local package" in the Packages section of the Umbraco back office.
+Formulate 3 is for Umbraco 8. Install it with the [Formulate](https://www.nuget.org/packages/Formulate/) NuGet package.
