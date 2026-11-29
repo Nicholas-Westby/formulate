@@ -136,7 +136,9 @@ strong {
 img {
   position: relative;
   margin: 0 auto;
-  max-width: 739px;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: auto;
   padding: 5px;
   margin: 10px 0 10px 0;
   border: 1px solid #ebebeb;
@@ -171,21 +173,54 @@ pre, code {
 }
 
 pre {
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   padding: 10px;
   box-shadow: 0 0 10px rgba(0,0,0,.1);
   overflow: auto;
+
+  /* Long lines scroll sideways, but a Mac or a phone only shows the scroll bar
+     while scrolling. A shadow at an edge shows there is more code past it. */
+  background:
+    linear-gradient(to right, #fff 30%, rgba(255,255,255,0)) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, #fff 30%, rgba(255,255,255,0)) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.25), rgba(0,0,0,0)) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.25), rgba(0,0,0,0)) right center / 14px 100% no-repeat scroll,
+    #fff;
+}
+
+/* Keep the scroll bar of a code block visible in Chrome and Safari. */
+pre::-webkit-scrollbar {
+  height: 8px;
+}
+
+pre::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 4px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  pre {
+    scrollbar-width: thin;
+    scrollbar-color: #bbb transparent;
+  }
 }
 
 code {
   padding: 3px;
   margin: 0 3px;
   box-shadow: 0 0 10px rgba(0,0,0,.1);
+
+  /* Let a long name or path wrap rather than run past the column. */
+  overflow-wrap: break-word;
 }
 
 pre code {
   display: block;
+  width: auto;
   box-shadow: none;
+  background: none;
 }
 
 blockquote {
@@ -384,7 +419,6 @@ Small Device Styles
   }
 
   .inner {
-    min-width: 320px;
     max-width: 480px;
   }
 
@@ -417,9 +451,19 @@ Small Device Styles
   }
 
   code, pre {
-    min-width: 320px;
-    max-width: 480px;
     font-size: 11px;
   }
 
+  th, td {
+    padding: 6px;
+  }
+
+}
+
+/* On the narrowest phones, a long name in a table may break anywhere, so the
+   table still fits. */
+@media screen and (max-width: 359px) {
+  td code {
+    overflow-wrap: anywhere;
+  }
 }
