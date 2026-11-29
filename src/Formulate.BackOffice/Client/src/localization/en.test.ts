@@ -30,6 +30,19 @@ describe('Formulate English terms', () => {
 		}
 	});
 
+	it('say that a regular expression tests an empty value too, with example patterns that do what they say', () => {
+		// The renderer and the server test an empty value as "" (RegexValidator and RegexValidation), as Formulate 3 did.
+		const description = en.formulate.regularExpressionDescription;
+		const patterns = [...description.matchAll(/`([^`]+)`/g)].map((match) => match[1]!);
+
+		expect(description).toContain('An empty value is tested too, so a pattern for an optional field must also match an empty value');
+		// The zip code pattern takes five digits and refuses an empty value; the one for an optional field takes both.
+		expect(patterns.map((pattern) => ['12345', '1234', ''].map((value) => new RegExp(pattern).test(value)))).toStrictEqual([
+			[true, false, false],
+			[true, false, true],
+		]);
+	});
+
 	it("say that the whitelist limits the recipient fields' addresses, by the name the server reads it by", () => {
 		// EmailRecipientResolver sends to an address from these fields only when Formulate:Email:Whitelist allows it.
 		const setting = `${SERVER_CONSTANTS.emailSettings.SectionName}:Whitelist`;

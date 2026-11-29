@@ -34,7 +34,8 @@ export default {
 		clientSideOnlyDescription:
 			'Only the browser checks that the field is filled in. The server accepts the form without it.',
 		regularExpression: 'Regular expression',
-		regularExpressionDescription: 'The pattern a value must match, such as ^\\d{5}$ for a five digit zip code.',
+		regularExpressionDescription:
+			'The pattern a value must match, such as `^\\d{5}$` for a five digit zip code. An empty value is tested too, so a pattern for an optional field must also match an empty value, such as `^$|^\\d{5}$`.',
 		regexMessageDescription: 'Shown when the value does not match the pattern. `{label}`, `{name}` and `{alias}` in the message are replaced with the field\'s label, name and alias.',
 		regexInvalid: (reason: string) =>
 			`Browsers cannot read this regular expression, so they cannot check values with it: ${reason}`,
