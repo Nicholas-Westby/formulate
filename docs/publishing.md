@@ -157,10 +157,10 @@ Packing needs Node.js 24, because `dotnet pack` builds both TypeScript clients.
 The Umbraco Marketplace lists a package when its NuGet package carries the tag `umbraco-marketplace` and depends on an Umbraco package. Formulate meets both. Only the main package has the tag, so only it is listed. The `Umbraco.Community.Formulate` meta package depends on `Umbraco.Cms.Core` and `Umbraco.Cms` directly, both with the supported range, so the Marketplace can read the supported Umbraco versions from the dependency range.
 
 1. The Marketplace scans NuGet for newly tagged packages every 24 hours at 04:00 UTC. Known packages refresh every 2 hours. Wait for the first scan, or trigger one by hand. Send a `POST` to `https://functions.marketplace.umbraco.com/api/InitiateSinglePackageSyncFunction` with the header `Content-Type: application/json` and the body `{"PackageId": "Umbraco.Community.Formulate"}`. Umbraco limits this to one request a minute per package.
-2. The listing's details come from `umbraco-marketplace.json`. It has the title, description, category, license, tags and author. Anything it leaves out falls back to the NuGet package's data.
+2. The listing's details come from `umbraco-marketplace.json`. It has the title, description, category, license, tags, author and screenshots. Anything it leaves out falls back to the NuGet package's data.
 3. The Marketplace reads the file from the folder the package's project URL points to. Formulate's project URL is `https://www.formulate.rocks/`, so it reads `https://www.formulate.rocks/umbraco-marketplace.json`, which is the root of the `gh-pages` branch. The copy in the root of the repository is the one you edit. Copy it to the root of `gh-pages` after each change.
 4. Check the file at [marketplace.umbraco.com/validate](https://marketplace.umbraco.com/validate).
-5. A package with no screenshots in the file is listed without them. To add some later, add objects with an `ImageUrl` and a `Caption` to the `Screenshots` field.
+5. The screenshots are images on the website, in `images/v5/` on `gh-pages`. Each is an object with an `ImageUrl` and a `Caption` in the `Screenshots` field. The website serves the images, so push `gh-pages` before or with a change to the file that adds one.
 
 Keep the repository copy and the website copy the same. The schema is documented at [docs.umbraco.com](https://docs.umbraco.com/umbraco-dxp/marketplace/listing-your-package).
 

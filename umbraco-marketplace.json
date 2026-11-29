@@ -15,5 +15,27 @@
     ]
   },
   "DocumentationUrl": "https://www.formulate.rocks/",
-  "IssueTrackerUrl": "https://github.com/Nicholas-Westby/formulate/issues"
+  "IssueTrackerUrl": "https://github.com/Nicholas-Westby/formulate/issues",
+  "Screenshots": [
+    {
+      "ImageUrl": "https://www.formulate.rocks/images/v5/formulate-section.png",
+      "Caption": "The Formulate section of the back office, with a form open on its Fields tab."
+    },
+    {
+      "ImageUrl": "https://www.formulate.rocks/images/v5/layout-designer.png",
+      "Caption": "The layout designer: drag fields into rows and cells, and split the form into steps."
+    },
+    {
+      "ImageUrl": "https://www.formulate.rocks/images/v5/form-basic-theme.png",
+      "Caption": "A form on a page, with the optional Basic theme."
+    },
+    {
+      "ImageUrl": "https://www.formulate.rocks/images/v5/submissions-view.png",
+      "Caption": "Stored submissions in the back office, with Export to CSV."
+    },
+    {
+      "ImageUrl": "https://www.formulate.rocks/images/v5/designed-email-handler.png",
+      "Caption": "A Designed Email handler, which writes its email with Razor views."
+    }
+  ]
 }
