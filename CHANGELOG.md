@@ -26,7 +26,7 @@ Formulate 5 is a rewrite of the parts of Formulate that depended on Umbraco 8. S
 
 Read [Upgrading from Formulate 3](docs/upgrading-from-v3.md) for the steps.
 
-- The packages have new IDs (`Umbraco.Community.Formulate` and the packages it brings in), and the site must run Umbraco 17.8.2 or later, 18 or 19. There is no Umbraco 8 to 17 upgrade path in Formulate.
+- The packages have new IDs (`Umbraco.Community.Formulate` and the packages it brings in), and the site must run Umbraco 17.8.2 or later 17.x, 18, or the 19 release candidate. There is no Umbraco 8 to 17 upgrade path in Formulate.
 - The form picker is a new property editor, `Formulate.FormLayoutPicker`. It stores a layout id, not Formulate 3's configured form id, so every page needs its form picked again.
 - Layouts and configured forms (`ConfiguredForms`) from Formulate 3 are not picked up. Add a layout to each form. The template is saved on the layout.
 - Forms are shown with the `FormulateForm` view component, not a partial view path.
