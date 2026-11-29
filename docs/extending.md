@@ -899,7 +899,7 @@ The types (for TypeScript, from `api.d.ts`) are every type in `types.d.ts`, such
 
 ### Events
 
-The renderer dispatches events on the form's `.formulate-wrapper` element. They bubble, and their names are the same as in Formulate 3.
+The renderer dispatches events on the form element (`form.formulate__form`). They bubble, so you can listen for them on its `.formulate-wrapper` or on the document, and their names are the same as in Formulate 3. Formulate shows no message of its own when a form is sent or fails to send: [the README](../README.md#tell-visitors-whether-the-form-was-sent) has a script that shows them.
 
 | Event name | When | Detail |
 | --- | --- | --- |
@@ -907,7 +907,7 @@ The renderer dispatches events on the form's `.formulate-wrapper` element. They 
 | `formulate: validation: success` | Every field is valid. | `{ cancelSubmit, fields, payload }`. A listener can cancel or change the submission. |
 | `formulate: submit: cancelled` | A listener cancelled it. | |
 | `formulate form: submit: success` | The server accepted the submission. | `{ dataByAlias }` |
-| `formulate form: submit: failure` | The server answered with anything but success (every unsuccessful response). | |
+| `formulate form: submit: failure` | The form was not sent: the server refused it or answered with an error, or the request got no answer (the visitor is offline, or the server took more than a minute). It also fires when checking the fields throws an error, on a submit or on the way to the next step. When the server refused the form with validation errors, the validation errors event comes straight after this one. | |
 | `formulate: submit: validation errors` | The server (or the form) reports errors. | `{ messages, isStep }`, with every message, even one that several fields show. Call `preventDefault()` to hide the built-in summary, the list at the end of the form, which shows each message once. |
 | `formulate: submit: next`, `formulate: submit: previous` | The visitor moves between steps. | |
 | `formulate: validation: next: success` | A step is valid. | `{ fields, payload }` |

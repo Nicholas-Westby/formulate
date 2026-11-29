@@ -89,6 +89,8 @@ Formulate sends no telemetry. It makes no network calls of its own, apart from t
 
 The Formulate section's Welcome page says what each tree is for, and shows the installed version.
 
+### In a template
+
 A form picker property gives your template a `FormLayout` value. To show it, use the `FormulateForm` view component. In a Razor view, where `Model.Form` is a form picker property:
 
 ```cshtml
@@ -112,6 +114,49 @@ registerFieldRenderer("phone", RenderPhone);
 ```
 
 Query string values fill fields by alias. With `?source=newsletter`, the field whose alias is `source` starts with `newsletter`. For a hidden field the value replaces the configured text. An empty value (`?source=`) is ignored.
+
+### Tell visitors whether the form was sent
+
+Formulate shows no message of its own when a form is sent, or when it is not. The renderer dispatches events on the form, and your page shows the messages. Put them next to the form, with a script that listens for the events:
+
+```cshtml
+@await Component.InvokeAsync("FormulateForm", Model.Form)
+<p id="form-sent" tabindex="-1" hidden>Thank you. Your message was sent.</p>
+<p id="form-failed" role="alert" data-message="Sorry, your message was not sent. Please try again."></p>
+<script type="module">
+  const sent = document.getElementById("form-sent");
+  const failed = document.getElementById("form-failed");
+  let refused = false;
+
+  // The events bubble up from the form to the document.
+  document.addEventListener("formulate: submit: started", () => {
+    failed.textContent = "";
+  });
+  document.addEventListener("formulate form: submit: success", (event) => {
+    // The form goes, with the button that had focus, so focus moves to the message, and screen readers read it.
+    event.target.hidden = true;
+    sent.hidden = false;
+    sent.focus();
+  });
+
+  // When the server refuses the form, the failure event comes first, then the validation errors event,
+  // and the errors show on their fields. So the failure message waits until both have fired, and shows
+  // only when no validation errors came.
+  document.addEventListener("formulate: submit: validation errors", () => {
+    refused = true;
+  });
+  document.addEventListener("formulate form: submit: failure", () => {
+    refused = false;
+    setTimeout(() => {
+      failed.textContent = refused ? "" : failed.dataset.message;
+    });
+  });
+</script>
+```
+
+The sent message has `tabindex="-1"` so that the script can move focus to it. The failure message is an alert that stays on the page, empty until the script writes the message into it: screen readers read out an alert's new text, and focus stays on the button, to try again. The failure event also fires when the server answers with an error, or the request gets no answer, such as when the visitor is offline. [Events](docs/extending.md#events) lists every event.
+
+The script hides the form once it is sent, and expects one form on the page. With several, keep a `refused` flag and a pair of messages for each form, in a `Map` keyed by `event.target` (the form that dispatched the event), so that one form's events never change another form's messages.
 
 ## Settings
 

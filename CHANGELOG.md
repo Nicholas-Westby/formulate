@@ -9,6 +9,7 @@ Not released yet.
 ### Added
 
 - `PlainJavaScriptValidation.ServerSideOnly`. A validation map that returns it keeps the validation out of the page, so the browser no longer warns that it has no validator. The server still checks it, though a Regular Expression validation only while `Formulate:Submissions:EnableServerSideValidation` is `true`. A validation without a map still warns, and the warning says how to mark it. See [Validations](docs/extending.md#validations).
+- The README shows a script that tells visitors whether their form was sent. It moves focus to the thank-you, writes a failure into an alert, and shows no failure message when the server refuses the form with validation errors.
 
 ### Changed
 
@@ -28,6 +29,7 @@ Not released yet.
 - The Regular Expression editor, the README and the extending guide say that an empty value is tested too, so a pattern for an optional field must also match one, such as `^$|^\d{5}$`.
 - The lists of validation messages have `role="list"`, so Safari and VoiceOver still read them as lists.
 - Focus goes back to the submit button when a submission fails, instead of being left at the top of the page.
+- The extending guide says that the renderer's events fire on the form element and bubble up through its wrapper, and lists every cause of the failure event.
 - The [extending guide](docs/extending.md) says to give a kind's settings class `[DataContract]` and each setting `[DataMember(Name = "...")]`. Formulate gives the editor the settings under their C# names and ignores `[JsonPropertyName]`, so without them a saved setting is missing when its dialog opens again. The guide's settings editor example also shows its setting with a label and a description, in Umbraco's property layout.
 
 ## 5.0.0

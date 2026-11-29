@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { KINDS, createKindItem } from '../fixtures/formulate-api.ts';
 import { callManagementApi, sendFormToManagementApi } from '../fixtures/management-api.ts';
@@ -9,6 +11,7 @@ import {
 	createPage,
 	fieldKind,
 	findKinds,
+	formEvents,
 	formField,
 	waitForPage,
 	watchPage,
@@ -16,6 +19,7 @@ import {
 	type LayoutRow,
 	type SiteKinds,
 } from '../fixtures/site-forms.ts';
+import { REPO_ROOT } from '../support/repo.ts';
 import { screenshotPath } from '../support/screenshots.ts';
 
 /** The Store Data handler's kind. */
@@ -100,6 +104,22 @@ async function createImage(page: Page, name: string) {
 	});
 
 	return id;
+}
+
+/**
+ * The example in the README's "Tell visitors whether the form was sent", which a site puts after the form: the HTML of
+ * its messages, and the code of its script.
+ */
+function readmeMessagesExample(): { html: string; code: string } {
+	const readme = readFileSync(join(REPO_ROOT, 'README.md'), 'utf8');
+	const section = readme.split('\n### Tell visitors whether the form was sent\n')[1] ?? '';
+	const parts =
+		/```cshtml\n@await Component\.InvokeAsync\("FormulateForm", Model\.Form\)\n([\s\S]*?)<script type="module">\n([\s\S]*?)<\/script>\n```/.exec(
+			section,
+		);
+	expect(parts, 'the README shows the form, then its messages and a script').toBeTruthy();
+
+	return { html: parts![1]!, code: parts![2]! };
 }
 
 test.use({ actionTimeout: 15_000 });
@@ -394,5 +414,102 @@ test("an image picked from the media library in a Rich Text field's editor shows
 	} finally {
 		await site.close();
 		await cleanUp(page, { documentIds: [created.id], formIds: [formId], mediaIds: [mediaId] });
+	}
+});
+
+test("the README's example tells visitors whether their form was sent, could not be sent, or was refused", async ({ page, context, seededPage }) => {
+	void seededPage;
+	test.setTimeout(180_000);
+	const kinds = await findKinds(page);
+	// The browser cannot read this pattern, so only the server checks it, and the server refuses the form.
+	const lettersOnly = await createKindItem(page, 'validation', {
+		name: 'Frontend letters only',
+		kindId: KINDS.regex,
+		configuration: { regex: '(?i)^[a-z]+$', message: 'Use letters only.' },
+	});
+	const word = formField(fieldKind(kinds, 'Text'), 'Word', 'word', { validations: [lettersOnly] });
+	const send = formField(fieldKind(kinds, 'Button'), 'Send', 'send', { configuration: { buttonKind: 'Submit' } });
+	const { formId, layoutId } = await createStoredForm(page, kinds, 'Frontend messages form', [word, send], undefined);
+	const created = await createPage(page, 'Frontend messages', layoutId);
+	const site = await context.newPage();
+	const problems = await watchPage(site);
+
+	try {
+		await waitForPage(site, created.path);
+		await site.goto(created.path);
+		const form = site.locator('form.formulate__form');
+		const sent = site.locator('#form-sent');
+		const failed = site.locator('#form-failed');
+		const field = form.locator('.formulate__field', { hasText: 'Word' });
+		/** Lets the example's timer, which waits for the validation errors event, run. */
+		const settle = () => site.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+		await expect(form).toBeVisible();
+		// The page as a site has it once it copies the README's example after the form: its messages, and its code in a
+		// module script. The seeded page's own thank-you is hidden, so that only the example's messages show.
+		await site.evaluate(async ({ html, code }) => {
+			document.getElementById('thank-you')?.style.setProperty('display', 'none');
+			document.querySelector('.formulate-wrapper')!.insertAdjacentHTML('afterend', html);
+			const script = document.createElement('script');
+			script.type = 'module';
+			// A module script from a file fires load once it has run, so the example listens before the test goes on.
+			script.src = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+			await new Promise((resolve, reject) => {
+				script.addEventListener('load', resolve);
+				script.addEventListener('error', () => reject(new Error("The README's example did not load.")));
+				document.body.append(script);
+			});
+		}, readmeMessagesExample());
+		const word = form.getByLabel('Word');
+		const send = form.getByRole('button', { name: 'Send' });
+		// The alert is on the page from the start, empty, so that screen readers read out the text it gets later.
+		await expect(sent).toBeHidden();
+		await expect(failed).toHaveText('');
+		await expect(failed).toHaveAttribute('role', 'alert');
+
+		// The server refuses the form: its error shows on the field, which gets focus, and the example writes no failure
+		// message, although the failure event fired.
+		await word.fill('abc123');
+		await send.click();
+		await expect(field.locator('.formulate__inline-validation-summary')).toHaveText('Use letters only.');
+		await expect(send).toBeEnabled();
+		await settle();
+		expect(await formEvents(site)).toEqual({ 'formulate form: submit: failure': 1 });
+		await expect(failed).toHaveText('');
+		await expect(sent).toBeHidden();
+		await expect(word).toBeFocused();
+		await site.screenshot({ path: screenshotPath('frontend-messages-refused.png'), fullPage: true, animations: 'disabled' });
+
+		// The request gets no answer: the example writes its failure message into the alert, and the button keeps focus,
+		// to try again.
+		await word.fill('abc');
+		await context.setOffline(true);
+		await send.click();
+		await expect(site.getByRole('alert').filter({ hasText: 'Sorry, your message was not sent. Please try again.' })).toBeVisible();
+		await expect(failed).toHaveText('Sorry, your message was not sent. Please try again.');
+		await expect(send).toBeEnabled();
+		await expect(send).toBeFocused();
+		await expect(sent).toBeHidden();
+		expect(await formEvents(site)).toEqual({ 'formulate form: submit: failure': 2 });
+		await site.screenshot({ path: screenshotPath('frontend-messages-failed.png'), fullPage: true, animations: 'disabled' });
+		await context.setOffline(false);
+
+		// Sent: the alert is emptied, the form is hidden, and focus moves to the thank-you, so screen readers read it.
+		await send.click();
+		await expect(sent).toBeVisible();
+		await expect(sent).toHaveText('Thank you. Your message was sent.');
+		await expect(sent).toBeFocused();
+		await expect(form).toBeHidden();
+		await settle();
+		await expect(failed).toHaveText('');
+		expect(await formEvents(site)).toEqual({ 'formulate form: submit: failure': 2, 'formulate form: submit: success': 1 });
+		await site.screenshot({ path: screenshotPath('frontend-messages-sent.png'), fullPage: true, animations: 'disabled' });
+
+		// The only errors are the ones the request without an answer logged.
+		expect(problems.filter((x) => !/Formulate: unable to submit the form|ERR_INTERNET_DISCONNECTED/.test(x))).toEqual([]);
+		await expect.poll(async () => (await readSubmissions(page, formId)).length).toBe(1);
+	} finally {
+		await context.setOffline(false);
+		await site.close();
+		await cleanUp(page, { documentIds: [created.id], formIds: [formId], validationIds: [lettersOnly] });
 	}
 });
