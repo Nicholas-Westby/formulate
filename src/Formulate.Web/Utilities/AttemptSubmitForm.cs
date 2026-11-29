@@ -94,11 +94,12 @@
                         form.Id, field.Id, field.Name, maxBytes);
                 }
 
+                // The error's FieldName stays the field's name, which scripts can read; the message is for the visitor.
                 return new AttemptSubmitFormOutput()
                 {
                     IsSuccessful = false,
                     Errors = tooLarge
-                        .Select(x => new ValidationErrorSubmissionResponse(x.Name, x.Id, $"The file for \"{x.Name}\" is too large. Files can be up to {UploadSizes.Describe(maxBytes)}."))
+                        .Select(x => new ValidationErrorSubmissionResponse(x.Name, x.Id, $"The file for \"{ShownName(x)}\" is too large. Files can be up to {UploadSizes.Describe(maxBytes)}."))
                         .ToArray()
                 };
             }
@@ -198,6 +199,15 @@
             }
 
             return uploaded;
+        }
+
+        /// <summary>
+        /// Gets what the form calls a field: its label, or its name when it has no label. A blank label shows no
+        /// text on the page, so a field with one is named by its name too.
+        /// </summary>
+        private static string ShownName(PersistedFormField field)
+        {
+            return string.IsNullOrWhiteSpace(field.Label) ? field.Name : field.Label;
         }
 
         /// <summary>
