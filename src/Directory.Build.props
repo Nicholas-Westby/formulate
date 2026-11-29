@@ -61,7 +61,7 @@
 
   <!-- Package metadata. A project opts in to packing with <IsPackable>true</IsPackable>. -->
   <PropertyGroup>
-    <VersionPrefix>5.0.0</VersionPrefix>
+    <VersionPrefix>5.1.0</VersionPrefix>
     <IsPackable>false</IsPackable>
     <PackageId>Umbraco.Community.$(MSBuildProjectName)</PackageId>
     <Authors>Nicholas Westby, Jamie Pollock</Authors>

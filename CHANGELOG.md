@@ -2,9 +2,13 @@
 
 All notable changes to Formulate are in this file. Formulate follows [semantic versioning](https://semver.org/).
 
-## 5.0.0
+## 5.1.0
 
 Not released yet.
+
+## 5.0.0
+
+Released 2026-11-26.
 
 Formulate 5 is a rewrite of the parts of Formulate that depended on Umbraco 8. See [Upgrading from Formulate 3](docs/upgrading-from-v3.md) before you upgrade. Formulate 4 was never released.
 
