@@ -1,4 +1,4 @@
-![Formulate](assets/images/formulate-icon-zoomed-out.png?raw=true "Formulate")
+<img src="assets/images/formulate-icon-zoomed-out.png" alt="Formulate" width="160">
 
 # Formulate
 
@@ -46,16 +46,22 @@ dotnet add package Umbraco.Community.Formulate
 
 That is the only package you need. It brings in the others:
 
-| Package | What it contains |
-| --- | --- |
-| `Umbraco.Community.Formulate` | The one you install. It has no code of its own and pulls in everything below. |
-| `Umbraco.Community.Formulate.Core` | Forms, fields, validations, handlers and the submission pipeline. |
-| `Umbraco.Community.Formulate.Web` | Storage of forms and rendering on the site. |
-| `Umbraco.Community.Formulate.BackOffice` | The back office API and screens. |
-| `Umbraco.Community.Formulate.Extensions.PlainJavaScriptTemplate` | The form renderer (plain JavaScript) and the Basic theme. |
-| `Umbraco.Community.Formulate.Extensions.SendEmail` | The Send Email and Designed Email handlers. |
-| `Umbraco.Community.Formulate.Extensions.SendData` | The Send Data handler. |
-| `Umbraco.Community.Formulate.Extensions.StoreData` | The Store Data handler and the submissions API. |
+- `Umbraco.Community.Formulate`\
+  The one you install. It has no code of its own and pulls in everything below.
+- `Umbraco.Community.Formulate.Core`\
+  Forms, fields, validations, handlers and the submission pipeline.
+- `Umbraco.Community.Formulate.Web`\
+  Storage of forms and rendering on the site.
+- `Umbraco.Community.Formulate.BackOffice`\
+  The back office API and screens.
+- `Umbraco.Community.Formulate.Extensions.PlainJavaScriptTemplate`\
+  The form renderer (plain JavaScript) and the Basic theme.
+- `Umbraco.Community.Formulate.Extensions.SendEmail`\
+  The Send Email and Designed Email handlers.
+- `Umbraco.Community.Formulate.Extensions.SendData`\
+  The Send Data handler.
+- `Umbraco.Community.Formulate.Extensions.StoreData`\
+  The Store Data handler and the submissions API.
 
 Restart the site. On first start Formulate gives the Formulate section to the Administrators user group. Add it to other user groups in the Users section. Users without the Formulate section can list forms and layouts (so the form picker works) but cannot open or change them.
 
@@ -93,7 +99,7 @@ The picker's property editor alias is `Formulate.FormLayoutPicker`. The componen
 
 The Plain JavaScript template (the built-in one) writes the form's data into a script block and loads the renderer, which builds the form in the browser. The renderer is a set of small ES modules in `/App_Plugins/Formulate/PlainJavaScript/`, each in a readable and a minified file. The page loads `formulate.min.js` with `<script type="module">`, after a `<link rel="modulepreload">` for each module, so the browser asks for them all at once. The renderer and the theme are added once per page, even when the page has several forms. Forms render with no styles unless you turn on the Basic theme.
 
-Settings for the renderer and the theme are in the table below. To change how the form looks, see [the Plain JavaScript Basic theme](docs/plain-javascript-theme.md). To change how a field renders, or to add a field type of your own, see [Changing how forms render in the browser](docs/extending.md#changing-how-forms-render-in-the-browser). A phone field, for example, is a few lines built on the text field:
+Settings for the renderer and the theme are under [Settings](#settings). To change how the form looks, see [the Plain JavaScript Basic theme](docs/plain-javascript-theme.md). To change how a field renders, or to add a field type of your own, see [Changing how forms render in the browser](docs/extending.md#changing-how-forms-render-in-the-browser). A phone field, for example, is a few lines built on the text field:
 
 ```js
 import { RenderText, registerFieldRenderer } from "/App_Plugins/Formulate/PlainJavaScript/api.min.js";
@@ -121,22 +127,34 @@ Set these in `appsettings.json`, or with environment variables (a double undersc
 }
 ```
 
-| Key | Type | Default | What it does |
-| --- | --- | --- | --- |
-| `Formulate:PlainJavaScript:IncludeScript` | boolean | `true` | Adds the renderer to the page: `<script type="module">` for `formulate.min.js`, after a preload link for each of its modules. Set to `false` to add them yourself (see [Loading the renderer yourself](docs/extending.md#loading-the-renderer-yourself)). |
-| `Formulate:PlainJavaScript:Theme` | string | `"none"` | `"none"` or `"basic"` (not case sensitive). Any other value is treated as `"none"` and logs a warning. |
-| `Formulate:Website:Persistence:DataFolderPath` | string | `App_Data/Formulate/Json` | Where the JSON files are kept. A relative path (or one starting with `~/`) starts at the content root, never the web root. An absolute path is used as it is. |
-| `Formulate:Submissions:EnableServerSideValidation` | boolean | `true` | Checks Regular Expression validations on the server when a form is submitted. It does not affect Mandatory validations. |
-| `Formulate:Submissions:MaxUploadBytes` | number | `10485760` (10 MB) | The largest file a visitor can upload. A larger file fails the submission with an error on its field, before it is read into memory. |
-| `Formulate:Recaptcha:SiteKey` | string | not set | The reCAPTCHA v2 site key. It is sent to the visitor's browser. |
-| `Formulate:Recaptcha:SecretKey` | string | not set | The reCAPTCHA v2 secret key. Only the server uses it. A reCAPTCHA field without keys rejects every submission. |
-| `Formulate:Email:Whitelist` | array or string | not set | Limits the addresses taken from a form field. See [Email](#email). |
-| `Formulate:SendData:JsonMode` | string | `"Object"` | The top level of the JSON format of Send Data: `"Object"`, or `"WrappedArray"` for `[ {...} ]` as Formulate 3 sent it. Not case sensitive. |
-| `Formulate:StoreData:UploadsFolderPath` | string | `App_Data/Formulate/Uploads` | Where Store Data keeps uploaded files. A relative path starts at the content root, so the files cannot be requested directly. |
-| `Formulate:StoreData:MaxUploadBytes` | number | `10485760` (10 MB) | The largest file Store Data stores. See [Upload limits](#upload-limits). |
-| `Formulate:BackOffice:DefaultTemplateId` | GUID | not set | The template given to new layouts. When not set or not installed, the first installed template is used. The Plain JavaScript template's id is `F3FB1485-C1D1-4806-B419-0D7ABDE39530`. |
-| `Formulate:Buttons` | array | `Next`, `Previous`, `Submit` | The button kinds a Button field can have. The Button field's dialog lists them in its Button kind select. Each is an object with a `Kind`: `{ "Kind": "Next" }`. When none are set, the three defaults are used. The renderer makes `Next` and `Previous` buttons that do not submit, and treats any other kind as a submit button. A field keeps a kind that is no longer in the list. |
-| `Formulate:Fields:Categories` | array | empty | The categories a field can be given. A field's dialog has a Category select, which lists these (grouped by `Group`) and shows only when some are set (or the field already has one). Each is an object with a `Group` and a `Kind`: `{ "Group": "Personal", "Kind": "Name" }`. The field stores the `Kind`, and the renderer adds it to the field as a `data-category` attribute, for your styles and scripts. Header and Rich Text fields have no category. |
+- `Formulate:PlainJavaScript:IncludeScript` (boolean, default `true`)\
+  Adds the renderer to the page: `<script type="module">` for `formulate.min.js`, after a preload link for each of its modules. Set to `false` to add them yourself (see [Loading the renderer yourself](docs/extending.md#loading-the-renderer-yourself)).
+- `Formulate:PlainJavaScript:Theme` (string, default `"none"`)\
+  `"none"` or `"basic"` (not case sensitive). Any other value is treated as `"none"` and logs a warning.
+- `Formulate:Website:Persistence:DataFolderPath` (string, default `App_Data/Formulate/Json`)\
+  Where the JSON files are kept. A relative path (or one starting with `~/`) starts at the content root, never the web root. An absolute path is used as it is.
+- `Formulate:Submissions:EnableServerSideValidation` (boolean, default `true`)\
+  Checks Regular Expression validations on the server when a form is submitted. It does not affect Mandatory validations.
+- `Formulate:Submissions:MaxUploadBytes` (number, default `10485760`, which is 10 MB)\
+  The largest file a visitor can upload. A larger file fails the submission with an error on its field, before it is read into memory.
+- `Formulate:Recaptcha:SiteKey` (string, no default)\
+  The reCAPTCHA v2 site key. It is sent to the visitor's browser.
+- `Formulate:Recaptcha:SecretKey` (string, no default)\
+  The reCAPTCHA v2 secret key. Only the server uses it. A reCAPTCHA field without keys rejects every submission.
+- `Formulate:Email:Whitelist` (array or string, no default)\
+  Limits the addresses taken from a form field. See [Email](#email).
+- `Formulate:SendData:JsonMode` (string, default `"Object"`)\
+  The top level of the JSON format of Send Data: `"Object"`, or `"WrappedArray"` for `[ {...} ]` as Formulate 3 sent it. Not case sensitive.
+- `Formulate:StoreData:UploadsFolderPath` (string, default `App_Data/Formulate/Uploads`)\
+  Where Store Data keeps uploaded files. A relative path starts at the content root, so the files cannot be requested directly.
+- `Formulate:StoreData:MaxUploadBytes` (number, default `10485760`, which is 10 MB)\
+  The largest file Store Data stores. See [Upload limits](#upload-limits).
+- `Formulate:BackOffice:DefaultTemplateId` (GUID, no default)\
+  The template given to new layouts. When not set or not installed, the first installed template is used. The Plain JavaScript template's id is `F3FB1485-C1D1-4806-B419-0D7ABDE39530`.
+- `Formulate:Buttons` (array, default `Next`, `Previous` and `Submit`)\
+  The button kinds a Button field can have. The Button field's dialog lists them in its Button kind select. Each is an object with a `Kind`: `{ "Kind": "Next" }`. When none are set, the three defaults are used. The renderer makes `Next` and `Previous` buttons that do not submit, and treats any other kind as a submit button. A field keeps a kind that is no longer in the list.
+- `Formulate:Fields:Categories` (array, empty by default)\
+  The categories a field can be given. A field's dialog has a Category select, which lists these (grouped by `Group`) and shows only when some are set (or the field already has one). Each is an object with a `Group` and a `Kind`: `{ "Group": "Personal", "Kind": "Name" }`. The field stores the `Kind`, and the renderer adds it to the field as a `data-category` attribute, for your styles and scripts. Header and Rich Text fields have no category.
 
 `Formulate:Email:Headers` is not read. See [Email](#email).
 
