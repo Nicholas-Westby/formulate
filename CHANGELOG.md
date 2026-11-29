@@ -4,7 +4,7 @@ All notable changes to Formulate are in this file. Formulate follows [semantic v
 
 ## 5.1.0
 
-Not released yet.
+Released 2026-11-29.
 
 ### Added
 
