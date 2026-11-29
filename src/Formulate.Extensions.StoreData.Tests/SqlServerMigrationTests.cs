@@ -47,20 +47,13 @@ public sealed class SqlServerMigrationTests
         var server = new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable(ConnectionStringVariable));
         var databaseName = "formulate_migration_" + Guid.NewGuid().ToString("N");
         var contentRoot = Path.Combine(Path.GetTempPath(), "formulate-sqlserver-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(contentRoot);
-
-        await using (var master = new SqlConnection(server.ConnectionString))
-        {
-            await master.OpenAsync(TestContext.Current.CancellationToken);
-            await using var create = master.CreateCommand();
-            create.CommandText = $"CREATE DATABASE [{databaseName}]";
-            await create.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
-        }
-
         var database = new SqlConnectionStringBuilder(server.ConnectionString) { InitialCatalog = databaseName };
+        var passed = false;
 
         try
         {
+            Directory.CreateDirectory(contentRoot);
+            await CreateDatabaseAsync(server, databaseName);
             await BootUmbracoAsync(contentRoot, database.ConnectionString);
 
             await using var connection = new SqlConnection(database.ConnectionString);
@@ -88,20 +81,11 @@ public sealed class SqlServerMigrationTests
                 connection,
                 "SELECT [value] FROM umbracoKeyValue WHERE [key] = 'Umbraco.Core.Upgrader.State+Formulate.Extensions.StoreData'");
             Assert.Equal(new[] { new FormulateStoreDataMigrationPlan().FinalState }, state);
+            passed = true;
         }
         finally
         {
-            SqlConnection.ClearAllPools();
-            await using var master = new SqlConnection(server.ConnectionString);
-            await master.OpenAsync(TestContext.Current.CancellationToken);
-            await using var drop = master.CreateCommand();
-            drop.CommandText = $"ALTER DATABASE [{databaseName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{databaseName}]";
-            await drop.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
-
-            if (Directory.Exists(contentRoot))
-            {
-                Directory.Delete(contentRoot, true);
-            }
+            await CleanUpAsync(server, databaseName, contentRoot, passed);
         }
     }
 
@@ -115,20 +99,13 @@ public sealed class SqlServerMigrationTests
         var server = new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable(ConnectionStringVariable));
         var databaseName = "formulate_export_" + Guid.NewGuid().ToString("N");
         var contentRoot = Path.Combine(Path.GetTempPath(), "formulate-sqlserver-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(contentRoot);
-
-        await using (var master = new SqlConnection(server.ConnectionString))
-        {
-            await master.OpenAsync(TestContext.Current.CancellationToken);
-            await using var create = master.CreateCommand();
-            create.CommandText = $"CREATE DATABASE [{databaseName}]";
-            await create.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
-        }
-
         var database = new SqlConnectionStringBuilder(server.ConnectionString) { InitialCatalog = databaseName };
+        var passed = false;
 
         try
         {
+            Directory.CreateDirectory(contentRoot);
+            await CreateDatabaseAsync(server, databaseName);
             await BootUmbracoAsync(contentRoot, database.ConnectionString, async services =>
             {
                 var repository = new SubmissionRepository(new ScopedSubmissionDatabase(services.GetRequiredService<IScopeProvider>()));
@@ -164,45 +141,41 @@ public sealed class SqlServerMigrationTests
                 Assert.Equal(1203 + 2, lines.Length);
                 Assert.Equal(1203, lines[1..^1].Select(x => x[..36]).Distinct().Count());
             });
+            passed = true;
         }
         finally
         {
-            SqlConnection.ClearAllPools();
-            await using var master = new SqlConnection(server.ConnectionString);
-            await master.OpenAsync(TestContext.Current.CancellationToken);
-            await using var drop = master.CreateCommand();
-            drop.CommandText = $"ALTER DATABASE [{databaseName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{databaseName}]";
-            await drop.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+            await CleanUpAsync(server, databaseName, contentRoot, passed);
         }
     }
 
     private static async Task BootUmbracoAsync(string contentRoot, string connectionString, Func<IServiceProvider, Task>? afterPlan = null)
     {
-        // Umbraco loads every library the test host lists, and one of them (xunit.abstractions) is not on disk.
+        // Umbraco loads every library in the output folder, xunit's runner libraries among them (see EmptyAssemblyFor).
         AppDomain.CurrentDomain.AssemblyResolve += EmptyAssemblyFor;
-
-        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = contentRoot });
-        builder.WebHost.UseTestServer();
-        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["ConnectionStrings:umbracoDbDSN"] = connectionString,
-            ["ConnectionStrings:umbracoDbDSN_ProviderName"] = "Microsoft.Data.SqlClient",
-            ["Umbraco:CMS:Unattended:InstallUnattended"] = "true",
-            ["Umbraco:CMS:Unattended:UnattendedUserName"] = "Migration Test",
-            ["Umbraco:CMS:Unattended:UnattendedUserEmail"] = "migration@example.com",
-            ["Umbraco:CMS:Unattended:UnattendedUserPassword"] = "Migration-Test-1234!",
-            ["Umbraco:CMS:Global:Id"] = Guid.NewGuid().ToString(),
-        });
-
-        // The data protection and web components are what a bare Umbraco boot needs from the host. The back
-        // office and the website are left out: the plan does not need them.
-        builder.Services.AddDataProtection();
-        builder.CreateUmbracoBuilder().AddCore().AddWebComponents().AddUmbracoSqlServerSupport().Build();
-
-        await using var app = builder.Build();
 
         try
         {
+            var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = contentRoot });
+            builder.WebHost.UseTestServer();
+            builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:umbracoDbDSN"] = connectionString,
+                ["ConnectionStrings:umbracoDbDSN_ProviderName"] = "Microsoft.Data.SqlClient",
+                ["Umbraco:CMS:Unattended:InstallUnattended"] = "true",
+                ["Umbraco:CMS:Unattended:UnattendedUserName"] = "Migration Test",
+                ["Umbraco:CMS:Unattended:UnattendedUserEmail"] = "migration@example.com",
+                ["Umbraco:CMS:Unattended:UnattendedUserPassword"] = "Migration-Test-1234!",
+                ["Umbraco:CMS:Global:Id"] = Guid.NewGuid().ToString(),
+            });
+
+            // The data protection and web components are what a bare Umbraco boot needs from the host. The back
+            // office and the website are left out: the plan does not need them.
+            builder.Services.AddDataProtection();
+            builder.CreateUmbracoBuilder().AddCore().AddWebComponents().AddUmbracoSqlServerSupport().Build();
+
+            await using var app = builder.Build();
+
             // Installs the Umbraco database (unattended).
             await app.BootUmbracoAsync();
 
@@ -221,12 +194,101 @@ public sealed class SqlServerMigrationTests
         }
     }
 
+    /// <summary>
+    /// Creates the empty database that a test boots Umbraco on.
+    /// </summary>
+    private static async Task CreateDatabaseAsync(SqlConnectionStringBuilder server, string databaseName)
+    {
+        await using var master = new SqlConnection(server.ConnectionString);
+        await master.OpenAsync(TestContext.Current.CancellationToken);
+        await using var create = master.CreateCommand();
+        create.CommandText = $"CREATE DATABASE [{databaseName}]";
+        await create.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// Drops a test's database and deletes its content root, whether the test passed or not.
+    /// </summary>
+    /// <param name="passed">
+    /// Whether the test got to its end. When it did not, its own exception is the one to report, and one thrown from
+    /// its finally block would replace it, so a failure here only goes to the test's output.
+    /// </param>
+    private static async Task CleanUpAsync(SqlConnectionStringBuilder server, string databaseName, string contentRoot, bool passed)
+    {
+        var failures = new List<Exception>();
+
+        // Each step runs even when one before it failed.
+        try
+        {
+            // Umbraco makes its logger Serilog's static Log.Logger, and that logger keeps a file in the content root
+            // open: disposing the host does not close it, and a boot that fails before Build has no host to dispose.
+            // Windows cannot delete an open file, so the content root would stay behind.
+            await Serilog.Log.CloseAndFlushAsync();
+        }
+        catch (Exception exception)
+        {
+            failures.Add(exception);
+        }
+
+        try
+        {
+            // Pooled connections would keep the database in use. Not the test's cancellation token: a test that was
+            // cancelled still has to clean up.
+            SqlConnection.ClearAllPools();
+            await using var master = new SqlConnection(server.ConnectionString);
+            await master.OpenAsync(CancellationToken.None);
+            await using var drop = master.CreateCommand();
+
+            // There is no database when the test failed before it created it.
+            drop.CommandText = $"IF DB_ID(N'{databaseName}') IS NOT NULL BEGIN ALTER DATABASE [{databaseName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{databaseName}] END";
+            await drop.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            failures.Add(exception);
+        }
+
+        try
+        {
+            if (Directory.Exists(contentRoot))
+            {
+                Directory.Delete(contentRoot, true);
+            }
+        }
+        catch (Exception exception)
+        {
+            failures.Add(exception);
+        }
+
+        if (failures.Count == 0)
+        {
+            return;
+        }
+
+        var failure = new AggregateException($"Could not clean up after the test (database {databaseName}, folder {contentRoot}).", failures);
+        if (passed)
+        {
+            throw failure;
+        }
+
+        TestContext.Current.TestOutputHelper?.WriteLine(failure.ToString());
+    }
+
+    /// <summary>
+    /// Gives Umbraco an empty stand-in for any of xunit's runner libraries that cannot be loaded.
+    /// </summary>
+    /// <remarks>
+    /// Umbraco's type loader loads every library in the output folder by name. xunit's packages copy three there that
+    /// the test project's deps.json does not list, so none of them loads by name, and Umbraco's boot fails with them:
+    /// xunit.abstractions and xunit.runner.visualstudio.testadapter (from xunit.runner.visualstudio), and
+    /// xunit.v3.runner.utility.netcore (from xunit.v3.core).
+    /// </remarks>
     private static Assembly? EmptyAssemblyFor(object? sender, ResolveEventArgs args)
     {
         var name = new AssemblyName(args.Name).Name!;
 
-        // Only this one, so any other missing dependency still fails.
-        if (name != "xunit.abstractions")
+        // Only xunit's, so any other missing dependency still fails.
+        if (!name.StartsWith("xunit.", StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
