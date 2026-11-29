@@ -29,7 +29,7 @@ Eight packages, all at the same version, all from this repository:
 | `Umbraco.Community.Formulate.Extensions.SendData` | |
 | `Umbraco.Community.Formulate.Extensions.StoreData` | |
 
-The IDs come from `src/Directory.Build.props` (`Umbraco.Community.` plus the project name). The old IDs `Formulate`, `Formulate.Binaries` and `Formulate.Deploy` belong to Rhythm Agency's NuGet account, and `Formulate.Core` belongs to an unrelated account. That is why Formulate 5 has new IDs.
+The IDs come from `src/Directory.Build.props` (`Umbraco.Community.` plus the project name). The old IDs `Formulate`, `Formulate.Binaries` and `Formulate.Deploy` belong to the NuGet account that published Formulate 3, and `Formulate.Core` belongs to an unrelated account. That is why Formulate 5 has new IDs.
 
 The version is `5.0.0`, set in `src/Directory.Build.props` as `VersionPrefix`. A release overrides it with the tag (see below). `Umbraco.Community.Formulate` depends on Umbraco `[17.8.2, 20.0.0)`, the versions sites may run (`UmbracoSupportedRange`). It depends on `Umbraco.Cms` as well as `Umbraco.Cms.Core`, so NuGet refuses to install it on a site below 17.8.2 (a downgrade, NU1605) instead of raising only some of the site's Umbraco packages. The other packages are built against Umbraco 17.7.2 and depend on `[17.7.2, 20.0.0)` (`UmbracoCompileRange`), because Umbraco 18.0.0 to 18.3.0 ship an older NPoco than 17.8.2. Both ranges are set in `src/Directory.Build.props`.
 
@@ -147,7 +147,7 @@ Keep the repository copy and the website copy the same. The schema is documented
 
 ## Old packages
 
-You cannot do anything to the old Rhythm packages (`Formulate`, `Formulate.Binaries`, `Formulate.Deploy`), because they belong to Rhythm Agency's NuGet account, and you do not have access to it. They cannot be deprecated from your account. The README tells people to use `Umbraco.Community.Formulate` instead.
+You cannot do anything to the old packages (`Formulate`, `Formulate.Binaries`, `Formulate.Deploy`), because they belong to the NuGet account that published Formulate 3, and you do not have access to it. They cannot be deprecated from your account. The README tells people to use `Umbraco.Community.Formulate` instead.
 
 `Formulate.Pro` is yours. Formulate Pro is now part of Formulate. To tell its users:
 
@@ -162,13 +162,13 @@ Do this after `Umbraco.Community.Formulate` 5.0.0 is on NuGet, so the suggested 
 
 ## The website
 
-formulate.rocks is a Jekyll site. It is the `gh-pages` branch of `Nicholas-Westby/formulate`. GitHub Pages serves it. The domain's DNS is at GoDaddy. Today `www.formulate.rocks` points to Rhythm Agency's old GitHub Pages (`rhythmagency.github.io`), and that repository is archived but still served. Move the site so that it comes from your repository.
+formulate.rocks is a Jekyll site. It is the `gh-pages` branch of `Nicholas-Westby/formulate`. GitHub Pages serves it. The domain's DNS is at GoDaddy. Today `www.formulate.rocks` points to another account's GitHub Pages site, from a repository that is archived but still served. Move the site so that it comes from your repository.
 
 The old site keeps working until step 4.
 
 1. Push the updated site: `git push origin gh-pages`.
 2. Turn on GitHub Pages. In `Nicholas-Westby/formulate`, open Settings, then Pages. Choose "Deploy from a branch", branch `gh-pages`, folder `/ (root)`, and save.
-3. Set the custom domain. On the same page, enter `www.formulate.rocks` and save. If GitHub says the domain is taken (the archived Rhythm repository still claims it), verify it:
+3. Set the custom domain. On the same page, enter `www.formulate.rocks` and save. If GitHub says the domain is taken (the archived repository still claims it), verify it:
    1. Open your account's Settings, then Pages, then "Add a domain".
    2. Enter `formulate.rocks`.
    3. GitHub shows a TXT record. Add it at GoDaddy (step 4 shows where).
@@ -179,7 +179,7 @@ The old site keeps working until step 4.
 
    | Type | Name | Value | What to do |
    | --- | --- | --- | --- |
-   | CNAME | `www` | `nicholas-westby.github.io` | Edit the existing record. It points to `rhythmagency.github.io`. |
+   | CNAME | `www` | `nicholas-westby.github.io` | Edit the existing record. It points to the other account's `github.io` address. |
    | A | `@` | `185.199.108.153` | Replace the existing `@` A records. Remove the domain forwarding rule under Forwarding too, because it owns those records. |
    | A | `@` | `185.199.109.153` | |
    | A | `@` | `185.199.110.153` | |

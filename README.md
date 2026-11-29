@@ -241,7 +241,7 @@ You can add your own field types, handlers, validations, data values, layouts an
 
 Formulate 5 loads Formulate 3's forms, validations, data values and folders, and keeps its kind ids. It does not pick up Formulate 3's layouts, so you add a layout to each form. There is no automatic migration. See [Upgrading from Formulate 3](docs/upgrading-from-v3.md) and the [changelog](CHANGELOG.md).
 
-The old Formulate packages on NuGet (`Formulate`, `Formulate.Binaries` and `Formulate.Deploy`) were published from Rhythm Agency's NuGet account, which this project does not control, so they cannot be changed from here. They will keep saying they are current. Formulate 5 is published as `Umbraco.Community.Formulate`. Formulate Pro, which was a separate package, is now part of Formulate (the Designed Email handler and the Basic theme), so `Formulate.Pro` is no longer needed.
+The old Formulate packages on NuGet (`Formulate`, `Formulate.Binaries` and `Formulate.Deploy`) were published from a NuGet account this project does not control, so they cannot be changed from here. They will keep saying they are current. Formulate 5 is published as `Umbraco.Community.Formulate`. Formulate Pro, which was a separate package, is now part of Formulate (the Designed Email handler and the Basic theme), so `Formulate.Pro` is no longer needed.
 
 ## Building from source
 
@@ -361,7 +361,7 @@ To publish a release, see [Publishing Formulate](docs/publishing.md).
 
 ## About this project
 
-Formulate was first published by Rhythm Agency, by Nicholas Westby, Jamie Pollock and Josef Kohout among others. It is now maintained at [github.com/Nicholas-Westby/formulate](https://github.com/Nicholas-Westby/formulate). Its default branch is `v5/main`. The website is the `gh-pages` branch of that repository.
+Formulate's authors include Nicholas Westby, Jamie Pollock and Josef Kohout. It is maintained at [github.com/Nicholas-Westby/formulate](https://github.com/Nicholas-Westby/formulate). Its default branch is `v5/main`. The website is the `gh-pages` branch of that repository.
 
 Thanks to the creators of these Umbraco packages, which were good points of reference while building Formulate:
 
