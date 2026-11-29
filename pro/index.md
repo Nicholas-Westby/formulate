@@ -10,7 +10,7 @@ Formulate Pro used to be a separate package. Its two features now ship in the ma
 * **Designed Emails.** A form handler that renders your emails from Razor views. See [Designed Emails](/pro/designed-emails).
 * **Basic Theme.** Optional CSS for your forms. See [Basic Theme](/pro/basic-theme).
 
-You don't need to install anything extra. Formulate Pro licences are no longer needed or sold.
+You don't need to install anything extra. Formulate Pro licenses are no longer needed or sold.
 
 Formulate 5 doesn't send any usage data. Formulate Pro used to report usage, and that is gone.
 

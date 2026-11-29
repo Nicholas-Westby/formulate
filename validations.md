@@ -45,7 +45,7 @@ The message of a Mandatory or Regular Expression validation can use the field's 
 * **{label}** is the field's label, or its name when it has no label.
 * **{% raw %}{{}{% endraw %}** gives a `{`, in case your message needs a curly brace.
 
-For example, a Mandatory validation with the message "{label} is required." shows "Message is required." on a field labelled Message, so one validation can serve many fields. Anything else in braces is left as you wrote it.
+For example, a Mandatory validation with the message "{label} is required." shows "Message is required." on a field labeled Message, so one validation can serve many fields. Anything else in braces is left as you wrote it.
 
 # Pick Validations on a Field
 

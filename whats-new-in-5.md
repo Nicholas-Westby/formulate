@@ -14,7 +14,7 @@ Formulate 5.0.0 is a new version for current Umbraco. Formulate 4 was never rele
 * **New back office.** It is built for Umbraco's new back office and uses Umbraco's own UI components, so it looks like the rest of Umbraco.
 * **A Formulate section with three trees.** Forms (each form has its layouts under it), Data Values and Validation Library. You can create folders, and move, delete and duplicate items.
 * **Submissions view.** Forms with a Store Data handler show their submissions, with CSV export.
-* **Formulate Pro is now part of Formulate, for free.** [Designed Emails](/pro/designed-emails) and the [basic theme](/pro/basic-theme) are in the main package. Pro licences are no longer needed or sold.
+* **Formulate Pro is now part of Formulate, for free.** [Designed Emails](/pro/designed-emails) and the [basic theme](/pro/basic-theme) are in the main package. Pro licenses are no longer needed or sold.
 * **No telemetry.** Formulate 5 doesn't send any usage data anywhere.
 * **Custom field renderers can build on the built-in ones.** The renderer is a set of small JavaScript modules, so a phone field is a few lines on top of the text field. See [Custom Field Renderers](/plain-javascript/custom-field-renderers).
 
