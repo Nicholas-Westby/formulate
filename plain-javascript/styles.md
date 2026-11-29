@@ -41,7 +41,16 @@ With the [basic theme](/pro/basic-theme), a Horizontal list is a row that wraps 
 
 # Styling Multi-Step Forms
 
-You can use this CSS style to hide steps that are inactive in multi-step forms:
+Formulate 5 hides inactive steps itself with the `hidden` attribute, so forms work without a theme, and your CSS only needs to animate the change. Each step is a `section` element, and a style that sets `display` on it (some CSS resets set `section { display: block; }`) shows the hidden steps again. This rule from the basic theme keeps them hidden:
+
+```css
+.formulate-wrapper [hidden],
+.formulate__form [hidden] {
+    display: none !important;
+}
+```
+
+Formulate 3 needs this rule to hide inactive steps:
 
 ```css
 .formulate__row--inactive {
